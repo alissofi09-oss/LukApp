@@ -28,47 +28,122 @@ export function renderKPIs(kpis) {
     document.getElementById('mockNotifications').textContent = kpis.totalNotifs;
 }
 
-export function renderUsersTable(users, onAction) {
+const fmtDate = (iso, withTime = false) => {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return withTime
+        ? d.toLocaleString('es-CO', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+        : d.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+};
+
+function initialsOf(name) {
+    return String(name || 'U').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase() || 'U';
+}
+
+function daysLeft(iso) {
+    if (!iso) return null;
+    return Math.max(0, Math.ceil((new Date(iso) - Date.now()) / 86400000));
+}
+
+export function renderUsersSummary(summary) {
+    const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+    set('sumTotal', summary.total);
+    set('sumActive', summary.active);
+    set('sumBlocked', summary.blocked);
+    set('sumTrashed', summary.trashed);
+    set('sumNew', `+${summary.newThisMonth} este mes`);
+    set('sumGrace', `Recuperables durante ${summary.graceDays} días`);
+}
+
+/** Marca el filtro activo en las pestañas y tarjetas. */
+export function renderUsersFilter(status) {
+    document.querySelectorAll('.users-filter-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.status === status);
+    });
+    document.querySelectorAll('.users-summary-card').forEach(card => {
+        card.classList.toggle('active', card.dataset.status === status);
+    });
+    const note = document.getElementById('usersTrashNote');
+    if (note) note.hidden = status !== 'eliminado';
+}
+
+export function renderUsersTable(users, onAction, { trash = false, can = () => true, canManage = () => true } = {}) {
+    const thead = document.getElementById('adminUsersTableHead');
     const tbody = document.getElementById('adminUsersTableBody');
     if (!tbody) return;
-    
-    if(users.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No hay usuarios registrados.</td></tr>';
+
+    const columns = trash
+        ? ['USUARIO', 'ELIMINADA', 'POR', 'SE BORRA EN', 'DATOS', 'ACCIONES']
+        : ['USUARIO', 'REGISTRO', 'ÚLTIMO ACCESO', 'DATOS', 'ESTADO', 'ACCIONES'];
+    if (thead) {
+        thead.innerHTML = `<tr>${columns.map((c, i) => `<th${i === columns.length - 1 ? ' class="text-right"' : ''}>${c}</th>`).join('')}</tr>`;
+    }
+
+    if (users.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${columns.length}" class="users-empty">${trash ? 'La papelera está vacía.' : 'No se encontraron usuarios.'}</td></tr>`;
         return;
     }
 
-    let html = '';
-    users.forEach(u => {
-        const safeName = u.name || 'Usuario Desconocido';
-        const safeEmail = u.email || 'Sin correo';
-        const initials = safeName.slice(0, 2).toUpperCase();
-        
-        const dateStr = u.created_at ? new Date(u.created_at).toLocaleDateString('es-CO') : 'Desconocida';
-        const statusClass = u.blocked ? 'status-blocked' : 'status-active';
-        const statusText = u.blocked ? 'Bloqueado' : 'Activo';
+    tbody.innerHTML = users.map(u => {
+        const id = escapeHTML(u.id);
+        const name = escapeHTML(u.name || 'Usuario');
+        const email = escapeHTML(u.email || 'Sin correo');
+        const avatar = u.avatar
+            ? `<div class="user-avatar-sm" style="background-image:url('${escapeHTML(u.avatar)}')"></div>`
+            : `<div class="user-avatar-sm">${escapeHTML(initialsOf(u.name))}</div>`;
+        const userCell = `
+            <td>
+                <div class="user-cell">
+                    ${avatar}
+                    <div class="user-cell-info">
+                        <span class="user-cell-name">${name}${u.admin_role_label ? ` <span class="role-badge role-${escapeHTML(u.admin_role)}">${escapeHTML(u.admin_role_label)}</span>` : ''}</span>
+                        <span class="user-cell-email">${email}</span>
+                    </div>
+                </div>
+            </td>`;
+        const dataCell = `
+            <td>
+                <div class="user-data-counts">
+                    <span title="Movimientos"><strong class="mono">${Number(u.movements_count ?? 0)}</strong> mov.</span>
+                    <span title="Metas"><strong class="mono">${Number(u.goals_count ?? 0)}</strong> metas</span>
+                </div>
+            </td>`;
 
-        html += `
+        if (trash) {
+            const left = daysLeft(u.restorable_until);
+            return `
+                <tr class="is-trashed">
+                    ${userCell}
+                    <td class="text-muted">${fmtDate(u.deleted_at)}</td>
+                    <td><span class="status-badge ${u.deleted_by_self ? 'status-self' : 'status-admin'}">${u.deleted_by_self ? 'El usuario' : 'Administrador'}</span></td>
+                    <td><span class="days-left ${left <= 5 ? 'is-urgent' : ''}">${left} ${left === 1 ? 'día' : 'días'}</span></td>
+                    ${dataCell}
+                    <td class="text-right">
+                        <div class="user-actions">
+                            ${can('users.restore') ? `<button type="button" class="admin-action-btn is-primary" data-action="restore" data-id="${id}">↺ Restaurar</button>` : ''}
+                            ${can('users.force_delete') ? `<button type="button" class="admin-action-btn is-danger" data-action="force-delete" data-id="${id}">Borrar definitivo</button>` : ''}
+                        </div>
+                    </td>
+                </tr>`;
+        }
+
+        return `
             <tr>
-                <td>
-                    <div class="user-cell">
-                        <div class="user-avatar-sm">${escapeHTML(initials)}</div>
-                        <span class="user-cell-name">${escapeHTML(safeName)}</span>
+                ${userCell}
+                <td class="text-muted">${fmtDate(u.created_at)}</td>
+                <td class="text-muted">${u.last_access_at ? fmtDate(u.last_access_at) : 'Nunca'}</td>
+                ${dataCell}
+                <td><span class="status-badge ${u.blocked ? 'status-blocked' : 'status-active'}">${u.blocked ? 'Bloqueado' : 'Activo'}</span></td>
+                <td class="text-right">
+                    <div class="user-actions">
+                        <button type="button" class="admin-action-btn" data-action="view" data-id="${id}" title="Ver detalles">👁 Ver</button>
+                        ${canManage(u) && can('users.block') ? `<button type="button" class="admin-action-btn" data-action="block" data-id="${id}" title="${u.blocked ? 'Desbloquear' : 'Bloquear'}">${u.blocked ? '🔓 Desbloquear' : '🔒 Bloquear'}</button>` : ''}
+                        ${canManage(u) && can('users.reset_password') ? `<button type="button" class="admin-action-btn" data-action="password" data-id="${id}" title="Restablecer contraseña">🔑 Contraseña</button>` : ''}
+                        ${canManage(u) && can('users.delete') ? `<button type="button" class="admin-action-btn is-danger" data-action="delete" data-id="${id}" title="Enviar a la papelera">🗑 Eliminar</button>` : ''}
                     </div>
                 </td>
-                <td class="text-muted">${escapeHTML(safeEmail)}</td>
-                <td><span class="role-badge role-user">User</span></td>
-                <td class="text-muted font-size-12">${dateStr}</td>
-                <td><span class="status-badge ${statusClass}">${statusText}</span></td>
-                <td class="text-right">
-                    <button class="admin-action-btn" data-action="view" data-id="${escapeHTML(u.id)}" title="Ver Detalles">👁️</button>
-                    <button class="admin-action-btn" data-action="block" data-id="${escapeHTML(u.id)}" title="${u.blocked ? 'Desbloquear' : 'Bloquear'}">${u.blocked ? '🔓' : '🔒'}</button>
-                    <!-- ELIMINADO: Botón de suplantación -->
-                    <button class="admin-action-btn btn-delete" data-action="delete" data-id="${escapeHTML(u.id)}" title="Eliminar cuenta">🗑️</button>
-                </td>
-            </tr>
-        `;
-    });
-    tbody.innerHTML = html;
+            </tr>`;
+    }).join('');
 
     tbody.querySelectorAll('.admin-action-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -82,7 +157,7 @@ export function renderUsersPagination(meta) {
     const info = document.getElementById('adminUsersPaginationInfo');
     const prev = document.getElementById('adminUsersPrev');
     const next = document.getElementById('adminUsersNext');
-    if (info) info.textContent = meta.total ? `Mostrando ${meta.from}-${meta.to} de ${meta.total} usuarios` : 'Sin resultados';
+    if (info) info.textContent = meta.total ? `Mostrando ${meta.from}-${meta.to} de ${meta.total} cuentas` : 'Sin resultados';
     if (prev) prev.disabled = meta.current_page <= 1;
     if (next) next.disabled = meta.current_page >= meta.last_page;
 }
@@ -139,16 +214,6 @@ export function renderSystemMetrics(metrics) {
 
     const storage = document.getElementById('systemStorage');
     if (storage) storage.textContent = db.sizeKB !== null && db.sizeKB !== undefined ? `Aprox. ${db.sizeKB} KB en MySQL` : 'No disponible';
-    const demoEl = document.querySelector('.system-card:nth-child(3)');
-    const isDemo = metrics.demoStatus;
-    demoEl.innerHTML = `
-        <div class="system-icon ${isDemo ? 'warning' : 'info'}">${isDemo ? '!' : '✓'}</div>
-        <div class="system-info">
-            <strong>Modo Demo</strong>
-            <span>${isDemo ? 'Habilitado: los nuevos registros reciben datos de ejemplo' : 'Desactivado: los usuarios inician desde cero'}</span>
-            <button class="btn-secondary btn-sm" id="btnToggleDemo" style="margin-top:8px;">${isDemo ? 'Desactivar' : 'Activar'}</button>
-        </div>
-    `;
 }
 
 let userChart = null; 
@@ -178,11 +243,11 @@ export function renderAdminCharts(stats) {
             datasets: [{ 
                 label: 'Nuevos Usuarios', 
                 data: stats.usersByMonth, 
-                borderColor: '#3B82F6', // Azul info-color
-                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                borderColor: '#E9BC36', // Amarillo de la marca
+                backgroundColor: 'rgba(242, 201, 76, 0.18)',
                 borderWidth: 2,
                 pointBackgroundColor: '#fff',
-                pointBorderColor: '#3B82F6',
+                pointBorderColor: '#E9BC36',
                 pointRadius: 4,
                 tension: 0.3, 
                 fill: true 
@@ -209,7 +274,7 @@ export function renderAdminCharts(stats) {
             labels: ['Ingresos Glob.', 'Gastos Glob.'], 
             datasets: [{ 
                 data: [stats.totalIncome, stats.totalExpense], 
-                backgroundColor: ['#1FA36A', '#E04848'], // success-color y danger-color
+                backgroundColor: ['#3E9B5F', '#D2553F'], // success-color y danger-color
                 borderRadius: 6,
                 barThickness: 40
             }] 
@@ -228,7 +293,7 @@ export function renderAdminCharts(stats) {
                 }
             },
             scales: {
-                y: { beginAtZero: true, grid: { color: '#f1f1ef' } },
+                y: { beginAtZero: true, grid: { color: '#F6EFDB' } },
                 x: { grid: { display: false } }
             }
         }

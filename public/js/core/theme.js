@@ -5,6 +5,7 @@
    inyectada por Laravel en window.LUKAPP.theme. localStorage se usa
    solo como caché para sincronizar pestañas.
    ========================================================= */
+import './i18n.js';
 import { api } from '../services/apiClient.js';
 
 const THEMES = { LIGHT: 'light', DARK: 'dark', AUTO: 'auto' };

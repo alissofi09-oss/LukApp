@@ -17,7 +17,7 @@ class PageController extends Controller
     {
         $user = $request->user();
 
-        return redirect()->route(! $user ? 'login' : ($user->isAdmin() ? 'admin' : 'dashboard'));
+        return redirect()->route(! $user ? 'login' : $user->homeRoute());
     }
 
     public function login(): View
@@ -33,11 +33,6 @@ class PageController extends Controller
     public function forgotPassword(): View
     {
         return view('auth.forgot-password');
-    }
-
-    public function resetPassword(Request $request, string $token): View
-    {
-        return view('auth.reset-password', ['token' => $token, 'email' => (string) $request->query('email', '')]);
     }
 
     public function dashboard(): View

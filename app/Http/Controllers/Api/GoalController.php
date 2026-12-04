@@ -87,7 +87,7 @@ class GoalController extends Controller
         Gate::authorize('delete', $goal);
         $goal->delete();
 
-        return response()->json(['message' => 'Meta eliminada.']);
+        return response()->json(['message' => 'Meta enviada a la papelera. Puedes restaurarla durante 30 días.']);
     }
 
     /** GET /api/goals/{goal}/contributions — historial de abonos y retiros. */

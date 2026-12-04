@@ -63,7 +63,7 @@
 
     border-radius: var(--radius-sm);
 
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
 
     transition:
@@ -137,7 +137,7 @@
     border: 0;
     box-shadow: none;
 
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .selection-action {
@@ -149,7 +149,7 @@
 .selected-count {
     color: var(--text-muted);
 
-    font-size: 12px;
+    font-size: 14px;
     white-space: nowrap;
 }
 
@@ -158,8 +158,15 @@
    3. TABLA
    ========================================================= */
 
+.movimientos-container,
+.movimientos-container > * {
+    min-width: 0;
+}
+
 .movimientos-container .table-responsive-container {
+    position: relative; /* contiene los textos ocultos (.sr-only) para que no desborden la página */
     overflow-x: auto;
+    max-width: 100%;
 
     background: var(--bg-surface);
 
@@ -181,7 +188,7 @@
 
     border-bottom: 1px solid var(--border-color);
 
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.07em;
     text-align: left;
@@ -193,7 +200,7 @@
 
     border-bottom: 1px solid var(--border-color);
 
-    font-size: 13px;
+    font-size: 15px;
     vertical-align: middle;
 }
 
@@ -259,7 +266,7 @@
     width: 32px;
     height: 32px;
 
-    font-size: 14px;
+    font-size: 16px;
 }
 
 .cell-description__text {
@@ -274,17 +281,23 @@
     color: var(--text-muted);
 
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 14px;
     white-space: nowrap;
 }
 
 .data-table .amount-cell {
-    font-size: 13px;
+    font-size: 15px;
     white-space: nowrap;
 }
 
-.data-table .empty-state {
-    min-height: 160px;
+/* La celda vacía debe seguir siendo celda de tabla para respetar colspan
+   (con display:grid quedaba encajonada en la primera columna). */
+.data-table td.empty-state {
+    display: table-cell;
+    height: 180px;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 15px;
 }
 
 
@@ -305,7 +318,7 @@
 .pagination-info {
     color: var(--text-muted);
 
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .pagination-controls {
@@ -325,7 +338,7 @@
 
     border-radius: var(--radius-sm);
 
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
 
     transition:

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Crear (POST) y editar (PUT) metas. Al editar, el ahorro ("saved") no se modifica:
@@ -30,15 +31,29 @@ class GoalRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'min:1', 'max:70'],
-            'icon' => ['nullable', 'string', 'max:16'],
+            'icon' => ['nullable', 'string', 'max:16', 'not_regex:/[\pL\pN<>]/u'],
             'target' => ['required', 'numeric', 'gt:0', 'max:9999999999999'],
-            'saved' => $isCreate ? ['nullable', 'numeric', 'min:0', 'max:9999999999999'] : ['prohibited'],
-            'deadline' => ['nullable', 'date_format:Y-m-d'],
+            // El ahorro inicial no puede superar el objetivo (no tendría sentido una meta ya pasada)
+            'saved' => $isCreate ? ['nullable', 'numeric', 'min:0', 'max:9999999999999', 'lte:target'] : ['prohibited'],
+            // Una fecha nueva no puede estar en el pasado (al editar se respeta la que ya tenía)
+            'deadline' => ['nullable', 'date_format:Y-m-d', Rule::when($this->deadlineChanged(), 'after_or_equal:today')],
         ];
     }
 
     public function messages(): array
     {
-        return ['saved.prohibited' => 'El ahorro solo puede modificarse mediante abonos o retiros.'];
+        return [
+            'saved.prohibited' => 'El ahorro solo puede modificarse mediante abonos o retiros.',
+            'deadline.after_or_equal' => 'La fecha límite no puede estar en el pasado.',
+            'saved.lte' => 'El ahorro actual no puede ser mayor que el monto objetivo.',
+            'icon.not_regex' => 'El ícono debe ser un emoji.',
+        ];
+    }
+
+    private function deadlineChanged(): bool
+    {
+        $current = $this->route('goal');
+
+        return ! $current || $this->input('deadline') !== $current->deadline?->format('Y-m-d');
     }
 }

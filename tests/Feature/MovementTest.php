@@ -38,7 +38,7 @@ class MovementTest extends TestCase
         ])->assertOk()->assertJsonPath('data.description', 'Taxi')->assertJsonPath('data.category', 'Transporte');
 
         $this->deleteJson("/api/movements/{$id}")->assertOk();
-        $this->assertDatabaseMissing('movements', ['id' => $id]);
+        $this->assertSoftDeleted('movements', ['id' => $id]); // va a la papelera
         $this->getJson("/api/movements/{$id}")->assertNotFound();
 
         $this->assertSame(1, $user->notifications()->count()); // "Nuevo gasto"
@@ -148,5 +148,18 @@ class MovementTest extends TestCase
 
         $alerts = $user->notifications()->get()->filter(fn ($n) => ($n->data['title'] ?? '') === 'Alerta de gasto');
         $this->assertCount(1, $alerts, 'Solo una alerta por categoría y mes');
+    }
+
+    public function test_patch_updates_only_sent_fields(): void
+    {
+        $user = $this->apiUser();
+        $movement = Movement::factory()->for($user)->create(['description' => 'Original', 'amount' => 1000]);
+
+        $this->patchJson("/api/movements/{$movement->id}", ['amount' => 2500])
+            ->assertOk()
+            ->assertJsonPath('data.amount', 2500)
+            ->assertJsonPath('data.description', 'Original');
+
+        $this->patchJson("/api/movements/{$movement->id}", ['amount' => -5])->assertStatus(422);
     }
 }

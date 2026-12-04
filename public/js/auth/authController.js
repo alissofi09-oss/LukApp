@@ -2,9 +2,9 @@
    LukApp · authController.js
    Controlador para el inicio de sesión.
    ========================================================= */
-import { login } from './authModel.js';
+import { login, restoreAccount, confirmRestore } from './authModel.js';
 import { route } from '../core/session.js';
-import { getLoginFormData, setLoading, showMessage, clearMessage, togglePasswordVisibility } from './authView.js';
+import { getLoginFormData, setLoading, showMessage, showRestoreOption, showRestoreCodeForm, clearMessage, togglePasswordVisibility } from './authView.js';
 
 function initializeAuth() {
     const form = document.getElementById('loginForm');
@@ -15,20 +15,24 @@ function initializeAuth() {
     form.addEventListener('submit', handleLogin);
     document.getElementById('btnTogglePassword')?.addEventListener('click', togglePasswordVisibility);
 
-    // Redirección directa al registro
-    document.getElementById('btnRegister')?.addEventListener('click', () => {
-        window.location.href = route('register');
-    });
-
-    // Recuperación real por correo electrónico
+    // Recuperar contraseña con código por correo
     document.getElementById('btnForgotPassword')?.addEventListener('click', () => {
         const email = document.getElementById('userEmail')?.value.trim();
         window.location.href = route('forgot') + (email ? `?email=${encodeURIComponent(email)}` : '');
     });
 
-    document.getElementById('btnGoogleLogin')?.addEventListener('click', () => {
-        showMessage('El inicio de sesión con Google aún no está configurado en este servidor. Usa tu correo y contraseña.', 'info');
+    // Vino de "Continuar con Google" con una cuenta eliminada: pedir el código que se envió al correo
+    const restoreEmail = form.dataset.restoreEmail;
+    if (restoreEmail) {
+        askRestoreCode(document.getElementById('loginMessage')?.textContent.trim() || 'Escribe el código que te enviamos.', restoreEmail);
+    }
+
+    // Redirección directa al registro
+    document.getElementById('btnRegister')?.addEventListener('click', () => {
+        window.location.href = route('register');
     });
+
+
 }
 
 async function handleLogin(event) {
@@ -47,10 +51,42 @@ async function handleLogin(event) {
 
     if (!result.success) {
         setLoading(false);
-        showMessage(result.message);
+        if (result.restorable) {
+            showRestoreOption(result.message, () => handleRestore(email, password, remember));
+        } else {
+            showMessage(result.message);
+        }
         return;
     }
 
+    finishLogin(result);
+}
+
+async function handleRestore(email, password, remember) {
+    clearMessage();
+    setLoading(true);
+    const result = await restoreAccount(email, password, remember);
+    setLoading(false);
+    if (!result.success) {
+        showMessage(result.message);
+        return;
+    }
+    askRestoreCode(result.message, result.email, remember);
+}
+
+/** Paso 2: el código que llegó al correo. Sin él, la contraseña sola no basta para recuperar la cuenta. */
+function askRestoreCode(message, email, remember = false) {
+    showRestoreCodeForm(message, async code => {
+        const result = await confirmRestore(email, code, remember);
+        if (!result.success) {
+            askRestoreCode(result.message, email, remember); // código incorrecto o vencido: se puede reintentar
+            return;
+        }
+        finishLogin(result);
+    });
+}
+
+function finishLogin(result) {
     showMessage(result.message || 'Sesión iniciada. Redirigiendo...', 'success');
 
     // Redirección según el rol (la decide el servidor)

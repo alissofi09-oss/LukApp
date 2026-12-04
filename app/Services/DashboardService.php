@@ -52,7 +52,7 @@ class DashboardService
             $date = $start->copy()->addMonths($i);
             $months[$date->format('Y-m')] = [
                 'key' => $date->format('Y-m'),
-                'label' => rtrim($date->locale('es')->translatedFormat('M'), '.'),
+                'label' => rtrim($date->locale(app()->getLocale())->translatedFormat('M'), '.'),
                 'value' => 0.0,
             ];
         }

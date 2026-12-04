@@ -8,7 +8,7 @@
             <span class="logo-icon">L</span>
             <span class="logo-text">
                 LukApp
-                <span class="badge-pro">PRO</span>
+                
             </span>
         </a>
     </div>
@@ -38,6 +38,15 @@
         </ul>
 
         <ul class="nav-list nav-bottom">
+            @if ($authUser?->isAdmin())
+                {{-- La misma cuenta es usuario y administrador: se pasa de un panel al otro --}}
+                <li class="nav-item">
+                    <a href="{{ route('admin') }}" class="nav-link-admin">
+                        <span class="nav-icon" aria-hidden="true">🛡</span>
+                        <span>{{ \App\Support\AdminRoles::panelLabel($authUser->admin_role) }}</span>
+                    </a>
+                </li>
+            @endif
             <li class="nav-item {{ $active === 'settings' ? 'active' : '' }}">
                 <a href="{{ route('settings') }}" @if ($active === 'settings') aria-current="page" @endif>
                     <span class="nav-icon" aria-hidden="true">⚙</span>

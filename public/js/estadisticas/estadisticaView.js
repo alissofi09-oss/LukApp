@@ -4,6 +4,8 @@
    Renderiza KPIs, gráficos y ranking de categorías.
    Compatible con Chart.js y la estructura visual de LukApp.
    ========================================================= */
+import { formatMoney, formatCompact as fmtCompact } from '../core/prefs.js';
+import { t } from '../core/i18n.js';
 
 // Instancias de Chart.js para controlar su ciclo de vida.
 let lineChartInstance = null;
@@ -144,12 +146,12 @@ function renderLineChart(monthlyData = []) {
 
     gradientGreen.addColorStop(
         0,
-        'rgba(31, 163, 106, 0.2)'
+        'rgba(62, 155, 95, 0.2)'
     );
 
     gradientGreen.addColorStop(
         1,
-        'rgba(31, 163, 106, 0)'
+        'rgba(62, 155, 95, 0)'
     );
 
     // Gradiente para gastos.
@@ -159,12 +161,12 @@ function renderLineChart(monthlyData = []) {
 
     gradientRed.addColorStop(
         0,
-        'rgba(224, 72, 72, 0.2)'
+        'rgba(210, 85, 63, 0.2)'
     );
 
     gradientRed.addColorStop(
         1,
-        'rgba(224, 72, 72, 0)'
+        'rgba(210, 85, 63, 0)'
     );
 
     lineChartInstance = new Chart(ctx, {
@@ -175,26 +177,26 @@ function renderLineChart(monthlyData = []) {
 
             datasets: [
                 {
-                    label: 'Ingresos',
+                    label: t('Ingresos'),
                     data: incomes,
-                    borderColor: '#1FA36A',
+                    borderColor: '#3E9B5F',
                     backgroundColor: gradientGreen,
                     borderWidth: 2,
                     pointBackgroundColor: '#FFFFFF',
-                    pointBorderColor: '#1FA36A',
+                    pointBorderColor: '#3E9B5F',
                     pointRadius: 4,
                     pointHoverRadius: 6,
                     fill: true,
                     tension: 0.4
                 },
                 {
-                    label: 'Gastos',
+                    label: t('Gastos'),
                     data: expenses,
-                    borderColor: '#E04848',
+                    borderColor: '#D2553F',
                     backgroundColor: gradientRed,
                     borderWidth: 2,
                     pointBackgroundColor: '#FFFFFF',
-                    pointBorderColor: '#E04848',
+                    pointBorderColor: '#D2553F',
                     pointRadius: 4,
                     pointHoverRadius: 6,
                     fill: true,
@@ -219,9 +221,9 @@ function renderLineChart(monthlyData = []) {
 
                 tooltip: {
                     backgroundColor: 'rgba(255, 255, 255, 0.96)',
-                    titleColor: '#111111',
-                    bodyColor: '#4F4F4F',
-                    borderColor: '#E8E8E6',
+                    titleColor: '#2A2312',
+                    bodyColor: '#554A2F',
+                    borderColor: '#EEE4C8',
                     borderWidth: 1,
                     padding: 12,
                     displayColors: true,
@@ -239,12 +241,12 @@ function renderLineChart(monthlyData = []) {
                     beginAtZero: true,
 
                     grid: {
-                        color: '#F1F1EF',
+                        color: '#F6EFDB',
                         drawBorder: false
                     },
 
                     ticks: {
-                        color: '#9A9A9A',
+                        color: '#A3957A',
                         font: {
                             size: 10
                         },
@@ -260,7 +262,7 @@ function renderLineChart(monthlyData = []) {
                     },
 
                     ticks: {
-                        color: '#9A9A9A',
+                        color: '#A3957A',
                         font: {
                             size: 11
                         }
@@ -309,7 +311,7 @@ function renderDonutChart(breakdown = []) {
     );
 
     const colors = breakdown.map(
-        item => item.color || '#E8E8E6'
+        item => item.color || '#EEE4C8'
     );
 
     donutChartInstance = new Chart(ctx, {
@@ -362,7 +364,7 @@ function renderDonutChart(breakdown = []) {
 
         li.className = 'legend-item';
 
-        const color = item.color || '#E8E8E6';
+        const color = item.color || '#EEE4C8';
         const category = item.category || 'Sin categoría';
         const percentage = toNumber(item.percentage);
 
@@ -414,8 +416,8 @@ function renderBarChart(dailyData = []) {
     // Resaltar el último día disponible.
     const backgroundColors = values.map((_, index) => {
         return index === values.length - 1
-            ? '#FFD233'
-            : '#E8E8E6';
+            ? '#F2C94C'
+            : '#EEE4C8';
     });
 
     barChartInstance = new Chart(ctx, {
@@ -426,7 +428,7 @@ function renderBarChart(dailyData = []) {
 
             datasets: [
                 {
-                    label: 'Gastos',
+                    label: t('Gastos'),
                     data: values,
                     backgroundColor: backgroundColors,
                     borderRadius: 4,
@@ -447,9 +449,9 @@ function renderBarChart(dailyData = []) {
 
                 tooltip: {
                     backgroundColor: 'rgba(255, 255, 255, 0.96)',
-                    titleColor: '#111111',
-                    bodyColor: '#4F4F4F',
-                    borderColor: '#E8E8E6',
+                    titleColor: '#2A2312',
+                    bodyColor: '#554A2F',
+                    borderColor: '#EEE4C8',
                     borderWidth: 1,
                     displayColors: false,
                     padding: 10,
@@ -458,7 +460,7 @@ function renderBarChart(dailyData = []) {
                         title: context => context[0]?.label || '',
 
                         label: context => {
-                            return `Gastos: ${currency(context.raw)}`;
+                            return `${t('Gastos')}: ${currency(context.raw)}`;
                         }
                     }
                 }
@@ -469,12 +471,12 @@ function renderBarChart(dailyData = []) {
                     beginAtZero: true,
 
                     grid: {
-                        color: '#F1F1EF',
+                        color: '#F6EFDB',
                         drawBorder: false
                     },
 
                     ticks: {
-                        color: '#9A9A9A',
+                        color: '#A3957A',
 
                         font: {
                             size: 10
@@ -491,7 +493,7 @@ function renderBarChart(dailyData = []) {
                     },
 
                     ticks: {
-                        color: '#9A9A9A',
+                        color: '#A3957A',
 
                         font: {
                             size: 11
@@ -601,25 +603,14 @@ function toNumber(value) {
     return Number.isFinite(number) ? number : 0;
 }
 
-// Formatear cantidades en pesos colombianos.
+// Formatear cantidades con la moneda elegida por el usuario.
 function currency(value) {
-    return toNumber(value).toLocaleString('es-CO', {
-        style: 'currency',
-        currency: 'COP',
-        maximumFractionDigits: 0
-    });
+    return formatMoney(toNumber(value));
 }
 
 // Formatear valores compactos para los ejes de los gráficos.
 function formatCompact(value) {
-    const number = toNumber(value);
-
-    if (number === 0) return '$0';
-
-    return '$' + new Intl.NumberFormat('en-US', {
-        notation: 'compact',
-        maximumFractionDigits: 1
-    }).format(number);
+    return fmtCompact(toNumber(value));
 }
 
 // Actualizar el texto de un elemento si existe.

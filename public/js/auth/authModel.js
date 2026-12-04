@@ -12,6 +12,47 @@ export async function login(email, password, remember = true) {
         const res = await api.post('/auth/login', { email, password, remember });
         return { success: true, user: res.data, redirect: res.redirect, message: res.message };
     } catch (error) {
+        // 409 = la cuenta está en la papelera y el propio usuario puede recuperarla
+        return { success: false, message: errorMessage(error), restorable: Boolean(error?.data?.restorable) };
+    }
+}
+
+/** Recuperar una cuenta eliminada, paso 1: correo + contraseña -> llega un código al correo. */
+export async function restoreAccount(email, password, remember = false) {
+    try {
+        const res = await api.post('/auth/restore-account', { email, password, remember });
+        return { success: true, codeRequired: Boolean(res.code_required), email: res.email || email, message: res.message };
+    } catch (error) {
+        return { success: false, message: errorMessage(error) };
+    }
+}
+
+/** Recuperar una cuenta eliminada, paso 2: código del correo -> se restaura e inicia sesión. */
+export async function confirmRestore(email, code, remember = false) {
+    try {
+        const res = await api.post('/auth/restore-account/confirm', { email, code, remember });
+        return { success: true, user: res.data, redirect: res.redirect, message: res.message };
+    } catch (error) {
+        return { success: false, message: errorMessage(error) };
+    }
+}
+
+/** "¿Olvidaste tu contraseña?" paso 1: envía el código al correo. */
+export async function requestPasswordCode(email) {
+    try {
+        const res = await api.post('/auth/forgot-password', { email });
+        return { success: true, message: res.message };
+    } catch (error) {
+        return { success: false, message: errorMessage(error) };
+    }
+}
+
+/** "¿Olvidaste tu contraseña?" paso 2: código + contraseña nueva. */
+export async function resetPassword({ email, code, password, confirmPassword }) {
+    try {
+        const res = await api.post('/auth/reset-password', { email, code, password, password_confirmation: confirmPassword });
+        return { success: true, message: res.message };
+    } catch (error) {
         return { success: false, message: errorMessage(error) };
     }
 }
@@ -22,26 +63,6 @@ export async function register({ name, email, phone, occupation, password, confi
             name, email, phone, occupation, password, password_confirmation: confirmPassword
         });
         return { success: true, user: res.data, redirect: res.redirect, message: res.message };
-    } catch (error) {
-        return { success: false, message: errorMessage(error) };
-    }
-}
-
-export async function requestPasswordReset(email) {
-    try {
-        const res = await api.post('/auth/forgot-password', { email });
-        return { success: true, message: res.message };
-    } catch (error) {
-        return { success: false, message: errorMessage(error) };
-    }
-}
-
-export async function resetPassword({ token, email, password, confirmPassword }) {
-    try {
-        const res = await api.post('/auth/reset-password', {
-            token, email, password, password_confirmation: confirmPassword
-        });
-        return { success: true, message: res.message, redirect: res.redirect };
     } catch (error) {
         return { success: false, message: errorMessage(error) };
     }

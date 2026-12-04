@@ -44,7 +44,7 @@
 
     color: var(--text-muted);
 
-    font-size: 12px;
+    font-size: 14px;
 }
 
 
@@ -161,7 +161,7 @@
 .meta-card__title {
     overflow: hidden;
 
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 700;
     letter-spacing: -0.01em;
     text-overflow: ellipsis;
@@ -171,7 +171,7 @@
 .meta-card__deadline {
     color: var(--text-muted);
 
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .meta-card__badge {
@@ -184,7 +184,7 @@
     background: var(--success-soft);
     border-radius: var(--radius-pill);
 
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -208,7 +208,7 @@
     color: var(--text-muted);
 
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .meta-card__progress {
@@ -220,7 +220,7 @@
 
 .meta-card__percent {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -228,7 +228,7 @@
     color: var(--text-muted);
 
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .meta-card__contribution {
@@ -242,7 +242,7 @@
 
     border-top: 1px solid var(--border-color);
 
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .meta-card__contribution dt {
@@ -325,6 +325,54 @@
 .icon-option.is-selected {
     border-color: var(--primary-color);
     box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+/* Más emojis */
+.emoji-more {
+    margin-top: 10px;
+}
+
+.emoji-more > summary {
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.emoji-more[open] > summary {
+    margin-bottom: 6px;
+}
+
+.emoji-more .icon-picker {
+    max-width: 100%;
+}
+
+.emoji-group__title {
+    margin: 10px 0 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.emoji-custom {
+    display: grid;
+    gap: 6px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.emoji-custom input {
+    max-width: 120px;
+    font-size: 20px;
+    text-align: center;
+}
+
+.emoji-custom__error {
+    color: var(--danger-color);
+    font-size: 12px;
 }
 
 

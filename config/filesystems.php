@@ -40,7 +40,11 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
+            // En hosting compartido (sin storage:link) los archivos públicos se guardan
+            // directamente en la carpeta web: htdocs/storage (junto a laravel_app/).
+            'root' => env('PUBLIC_STORAGE_IN_WEBROOT', false)
+                ? dirname(base_path()).'/storage'
+                : storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,

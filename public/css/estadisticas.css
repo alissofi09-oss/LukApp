@@ -65,7 +65,7 @@
 }
 
 .chart-card-header h3 {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 700;
     letter-spacing: -0.01em;
 }
@@ -80,7 +80,7 @@
 
     color: var(--text-muted);
 
-    font-size: 11px;
+    font-size: 13px;
     text-align: right;
 }
 
@@ -118,7 +118,7 @@
 }
 
 .breakdown-header h3 {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 700;
     letter-spacing: -0.01em;
 }
@@ -163,7 +163,7 @@
     color: var(--text-muted);
 
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .breakdown-item__name {
@@ -174,7 +174,7 @@
     min-width: 0;
     overflow: hidden;
 
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 500;
 
     text-overflow: ellipsis;
@@ -196,7 +196,7 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
 
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     text-align: right;
 }
@@ -239,7 +239,7 @@
 
 .stats-kpi-note {
     margin-top: 4px;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 
@@ -285,7 +285,7 @@
 
     min-width: 0;
 
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .legend-item__label {
@@ -364,7 +364,7 @@
 
     color: var(--text-muted);
 
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
 
     cursor: pointer;
@@ -384,8 +384,8 @@
 }
 
 .tab-btn.active {
-    background: var(--primary-color, #FFD233);
-    color: var(--on-primary, #111111);
+    background: var(--primary-color, #F2C94C);
+    color: var(--on-primary, #2B2208);
 }
 
 
@@ -449,7 +449,7 @@
         grid-column: 3;
         grid-row: 1;
 
-        font-size: 11px;
+        font-size: 13px;
     }
 
     .breakdown-item__bar {

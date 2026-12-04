@@ -1,0 +1,407 @@
+/* =========================================================
+   LukApp · llamativo.css
+   Capa visual "más llamativa" sobre el tema amarillo.
+   Se carga después de todos los estilos: si no se aprueba,
+   basta con quitar este archivo y su <link> en base.blade.php.
+   ========================================================= */
+
+:root {
+    --grad-primary: linear-gradient(135deg, #F8DC7A 0%, #F2C94C 45%, #E7AE2C 100%);
+    --grad-primary-hover: linear-gradient(135deg, #FAE38E 0%, #F4CF5C 45%, #EBB63A 100%);
+    --grad-hero: linear-gradient(120deg, #FFE9A3 0%, #F6D061 38%, #EDB83A 100%);
+    --grad-sidebar: linear-gradient(180deg, #2A2210 0%, #1B160B 55%, #120E07 100%);
+    --glow-primary: 0 8px 24px rgba(231, 174, 44, 0.35);
+    --glow-soft: 0 10px 30px rgba(120, 88, 16, 0.12);
+    --accent-income: #3E9B5F;
+    --accent-expense: #D2553F;
+    --accent-savings: #E0A72E;
+}
+
+html[data-theme="dark"] {
+    /* En oscuro el banner sigue siendo amarillo (igual que la tarjeta de saldo), un poco más profundo */
+    --grad-hero: linear-gradient(120deg, #F3D46E 0%, #E8BD46 50%, #D6A12A 100%);
+    --glow-soft: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+
+/* ---------- Fondo con destellos cálidos ---------- */
+
+body {
+    background:
+        radial-gradient(900px 500px at 105% -10%, rgba(242, 201, 76, 0.22), transparent 60%),
+        radial-gradient(700px 420px at -10% 110%, rgba(242, 201, 76, 0.14), transparent 60%),
+        var(--bg-app);
+    background-attachment: fixed;
+}
+
+.app-layout {
+    background: transparent;
+}
+
+
+/* ---------- Barra lateral ---------- */
+
+.sidebar {
+    background: var(--grad-sidebar);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+}
+
+.logo-icon {
+    background: var(--grad-primary) !important;
+    box-shadow: var(--glow-primary);
+}
+
+.nav-item.active a,
+.admin-sidebar .nav-item.active .nav-link-btn {
+    position: relative;
+    background: var(--grad-primary);
+    box-shadow: var(--glow-primary);
+}
+
+.nav-item.active a::before,
+.admin-sidebar .nav-item.active .nav-link-btn::before {
+    content: "";
+    position: absolute;
+    left: -14px;
+    top: 10px;
+    bottom: 10px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: #F8DC7A;
+    box-shadow: 0 0 12px rgba(248, 220, 122, 0.8);
+}
+
+.nav-item a,
+.nav-link-btn {
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease !important;
+}
+
+.nav-item:not(.active) a:hover,
+.admin-sidebar .nav-item:not(.active) .nav-link-btn:hover {
+    transform: translateX(4px);
+}
+
+
+/* ---------- Barra superior ---------- */
+
+.topbar {
+    background: rgba(255, 251, 238, 0.75);
+    backdrop-filter: blur(16px) saturate(140%);
+}
+
+html[data-theme="dark"] .topbar {
+    background: rgba(24, 20, 12, 0.75);
+}
+
+.user-avatar {
+    background-color: var(--primary-color);
+    background-image: var(--grad-primary);
+    background-size: cover;
+    background-position: center;
+    color: #2B2208;
+    box-shadow: 0 0 0 3px rgba(242, 201, 76, 0.25);
+}
+
+
+/* ---------- Botones ---------- */
+
+.btn-primary {
+    background: var(--grad-primary);
+    box-shadow: var(--glow-primary);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--grad-primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(231, 174, 44, 0.45);
+}
+
+
+/* ---------- Encabezado del dashboard como banner ---------- */
+
+.dashboard-header {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+
+    align-items: center;
+    padding: 30px 34px;
+    margin-bottom: 26px;
+
+    border-radius: 22px;
+    background: var(--grad-hero);
+    box-shadow: 0 16px 40px rgba(201, 150, 30, 0.25);
+    color: #2B2208;
+}
+
+.dashboard-header::before,
+.dashboard-header::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.dashboard-header::before {
+    width: 260px;
+    height: 260px;
+    right: -60px;
+    top: -120px;
+}
+
+.dashboard-header::after {
+    width: 160px;
+    height: 160px;
+    right: 210px;
+    bottom: -110px;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.dashboard-header .current-month {
+    color: rgba(43, 34, 8, 0.7);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 13px;
+}
+
+.dashboard-header .greeting,
+.dashboard-header .header-titles h1 {
+    color: #2B2208;
+    font-size: clamp(30px, 2.8vw, 40px);
+}
+
+/* Botón oscuro sobre el banner amarillo: contraste fuerte */
+.dashboard-header .btn-primary {
+    background: #2B2208;
+    color: #FCE7A6;
+    box-shadow: 0 10px 24px rgba(43, 34, 8, 0.3);
+}
+
+.dashboard-header .btn-primary:hover {
+    background: #3A2E10;
+}
+
+html[data-theme="dark"] .dashboard-header {
+    box-shadow: 0 16px 40px rgba(214, 161, 42, 0.22);
+}
+
+html[data-theme="dark"] .dashboard-header::before { background: rgba(255, 255, 255, 0.22); }
+html[data-theme="dark"] .dashboard-header::after  { background: rgba(255, 255, 255, 0.14); }
+
+
+/* ---------- Tarjetas KPI ---------- */
+
+.kpi-card,
+.summary-card,
+.users-summary-card {
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.kpi-card {
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--glow-soft);
+}
+
+.kpi-card::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 4px;
+    background: var(--accent-savings);
+}
+
+.kpi-card:nth-child(2)::after { background: var(--accent-income); }
+.kpi-card:nth-child(3)::after { background: var(--accent-expense); }
+
+.kpi-card:hover,
+.summary-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 36px rgba(120, 88, 16, 0.16);
+}
+
+/* Tarjeta principal (saldo) rellena en amarillo */
+.kpi-card.active-card {
+    background: var(--grad-primary);
+    border-color: transparent;
+    box-shadow: var(--glow-primary);
+}
+
+.kpi-card.active-card::after { display: none; }
+
+.kpi-card.active-card .kpi-label,
+.kpi-card.active-card .kpi-value,
+.kpi-card.active-card .kpi-trend {
+    color: #2B2208 !important;
+}
+
+.kpi-card.active-card .kpi-trend {
+    background: rgba(255, 255, 255, 0.45) !important;
+}
+
+
+/* ---------- Paneles ---------- */
+
+.widget-panel,
+.chart-card,
+.settings-card,
+.users-table-card,
+.users-toolbar {
+    box-shadow: var(--glow-soft);
+}
+
+.widget-panel {
+    transition: box-shadow 0.22s ease;
+}
+
+.widget-panel:hover {
+    box-shadow: 0 18px 36px rgba(120, 88, 16, 0.14);
+}
+
+.section-eyebrow {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+}
+
+.section-eyebrow::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--grad-primary);
+    box-shadow: 0 0 8px rgba(242, 201, 76, 0.8);
+}
+
+.transaction-item {
+    border-radius: 12px;
+    transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.transaction-item:hover {
+    background: var(--primary-softer);
+    transform: translateX(4px);
+}
+
+.tx-icon {
+    border-radius: 12px !important;
+}
+
+.progress-track {
+    height: 10px !important;
+    border-radius: 999px !important;
+    background: var(--bg-muted) !important;
+}
+
+.progress-fill {
+    border-radius: 999px !important;
+    background: var(--grad-primary) !important;
+    box-shadow: 0 0 10px rgba(242, 201, 76, 0.5);
+}
+
+
+/* ---------- Tablas ---------- */
+
+.data-table thead th,
+.admin-users .admin-table th {
+    background: linear-gradient(180deg, #FFF6D8, #FCEFC4) !important;
+    color: #6B5413 !important;
+}
+
+html[data-theme="dark"] .data-table thead th,
+html[data-theme="dark"] .admin-users .admin-table th {
+    background: #2A2418 !important;
+    color: #E8C15A !important;
+}
+
+
+/* ---------- Admin: tarjetas de resumen ---------- */
+
+.users-summary-card:first-child {
+    background: var(--grad-primary);
+    border-color: transparent;
+    box-shadow: var(--glow-primary);
+}
+
+.users-summary-card:first-child::before { display: none; }
+
+.users-summary-card:first-child .users-summary-label,
+.users-summary-card:first-child .users-summary-value,
+.users-summary-card:first-child .users-summary-hint {
+    color: #2B2208;
+}
+
+.users-filter-tab.active {
+    background: var(--grad-primary);
+    box-shadow: var(--glow-primary);
+}
+
+.admin-users .user-avatar-sm {
+    background-color: transparent;
+    background-image: var(--grad-primary);
+}
+
+
+/* ---------- Login ---------- */
+
+.login-branding::before {
+    width: 620px !important;
+    height: 620px !important;
+    background: radial-gradient(circle, rgba(242, 201, 76, 0.40) 0%, rgba(242, 201, 76, 0) 70%) !important;
+    animation: lukapp-glow 7s ease-in-out infinite alternate;
+}
+
+.login-branding::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -120px;
+    top: -120px;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(242, 201, 76, 0.22) 0%, rgba(242, 201, 76, 0) 70%);
+    pointer-events: none;
+}
+
+@keyframes lukapp-glow {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(40px, -30px) scale(1.12); }
+}
+
+
+/* ---------- Entrada escalonada ---------- */
+
+@keyframes lukapp-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.dashboard-header,
+.kpi-card,
+.widget-panel,
+.users-summary-card,
+.summary-card {
+    animation: lukapp-rise 0.5s ease both;
+}
+
+.kpi-card:nth-child(1), .users-summary-card:nth-child(1) { animation-delay: 0.05s; }
+.kpi-card:nth-child(2), .users-summary-card:nth-child(2) { animation-delay: 0.10s; }
+.kpi-card:nth-child(3), .users-summary-card:nth-child(3) { animation-delay: 0.15s; }
+.kpi-card:nth-child(4), .users-summary-card:nth-child(4) { animation-delay: 0.20s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-header, .kpi-card, .widget-panel, .users-summary-card, .summary-card,
+    .login-branding::before {
+        animation: none !important;
+    }
+}
+
+html[data-animations="off"] .login-branding::before {
+    animation: none !important;
+}

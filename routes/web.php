@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Web\GoogleAuthController;
 use App\Http\Controllers\Web\PageController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,12 +11,14 @@ Route::get('/', [PageController::class, 'home'])->name('home');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [PageController::class, 'login'])->name('login');
     Route::get('/registro', [PageController::class, 'register'])->name('register');
-    Route::get('/olvide-contrasena', [PageController::class, 'forgotPassword'])->name('password.request');
-    Route::get('/restablecer-contrasena/{token}', [PageController::class, 'resetPassword'])->name('password.reset');
+    Route::get('/recuperar-contrasena', [PageController::class, 'forgotPassword'])->name('password.request');
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
 });
 
 // ---------- Usuario autenticado ----------
-Route::middleware(['auth', 'active', 'role:user'])->group(function () {
+// Cualquier cuenta tiene sus finanzas, también la de un administrador
+Route::middleware(['auth', 'active', 'role:user,admin'])->group(function () {
     Route::get('/dashboard', [PageController::class, 'dashboard'])->name('dashboard');
     Route::get('/movimientos', [PageController::class, 'movements'])->name('movements');
     Route::get('/estadisticas', [PageController::class, 'statistics'])->name('statistics');

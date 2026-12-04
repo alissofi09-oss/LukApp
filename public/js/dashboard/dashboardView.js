@@ -1,6 +1,7 @@
 /* =========================================================
    LukApp · dashboardView.js
    ========================================================= */
+import { formatMoney, formatDate as fmtDate, locale } from '../core/prefs.js';
 
 export function renderDashboard(data) {
     renderGreeting(data.user);
@@ -17,7 +18,7 @@ export function renderGreeting(user) {
 
     const now = new Date();
     if (month) {
-        month.textContent = now.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
+        month.textContent = now.toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
     }
 
     if (greeting) greeting.textContent = `Hola, ${user?.name || 'Usuario'} 👋`;
@@ -27,13 +28,15 @@ export function renderKpis(data) {
     setText('kpiSaldoTotal', currency(data.balance));
     setText('kpiIngresos', currency(data.incomes));
     setText('kpiGastos', currency(data.expenses));
-    setText('kpiAhorros', currency(data.savings));
+    const goals = Array.isArray(data.goals) ? data.goals : [];
+    const savedInGoals = goals.reduce((sum, g) => sum + Number(g.saved || 0), 0);
+    setText('kpiAhorros', currency(savedInGoals));
 
     const savingsRate = data.incomes ? (data.savings / data.incomes) * 100 : 0;
     setText('kpiSaldoTrend', `${savingsRate >= 0 ? '↑' : '↓'} ${Math.abs(savingsRate).toFixed(1)}% ahorro`);
-    setText('kpiIngresosTrend', 'Periodo actual');
-    setText('kpiGastosTrend', 'Periodo actual');
-    setText('kpiAhorrosTrend', 'Ingresos - gastos');
+    setText('kpiIngresosTrend', 'Total histórico');
+    setText('kpiGastosTrend', 'Total histórico');
+    setText('kpiAhorrosTrend', goals.length === 1 ? '1 meta' : `${goals.length} metas`);
 }
 
 export function renderTransactions(movements) {
@@ -121,14 +124,14 @@ function renderExpenseMiniChart(data) {
     const usableH = height - padY * 2 - 20;
     const step = data.length > 1 ? usableW / (data.length - 1) : usableW;
 
-    ctx.strokeStyle = '#E8E8E6';
+    ctx.strokeStyle = '#EEE4C8';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(padX, height - padY - 20);
     ctx.lineTo(width - padX, height - padY - 20);
     ctx.stroke();
 
-    ctx.strokeStyle = '#FFD233';
+    ctx.strokeStyle = '#F2C94C';
     ctx.lineWidth = 3;
     ctx.beginPath();
 
@@ -145,7 +148,7 @@ function renderExpenseMiniChart(data) {
         const x = padX + step * index;
         const y = height - padY - 20 - (item.value / max) * usableH;
 
-        ctx.fillStyle = '#FFD233';
+        ctx.fillStyle = '#F2C94C';
         ctx.beginPath();
         ctx.arc(x, y, 4, 0, Math.PI * 2);
         ctx.fill();
@@ -158,15 +161,11 @@ function renderExpenseMiniChart(data) {
 }
 
 function currency(value) {
-    return Number(value || 0).toLocaleString('es-CO', {
-        style: 'currency', currency: 'COP', maximumFractionDigits: 0
-    });
+    return formatMoney(value);
 }
 
 function formatDate(value) {
-    return new Date(value + 'T00:00:00').toLocaleDateString('es-CO', {
-        day: '2-digit', month: 'short'
-    });
+    return fmtDate(value, { day: '2-digit', month: 'short' });
 }
 
 function setText(id, value) {

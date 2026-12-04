@@ -6,8 +6,14 @@
 import { register } from './authModel.js';
 import { route } from '../core/session.js';
 import { getRegisterFormData, showMessage, setLoading } from './authRegisterView.js';
+import { initInputFilters, isValidName } from '../core/inputFilters.js';
+import { initPhoneInputs, isPhoneComplete, phoneHint } from '../core/phoneInput.js';
+import { initStrengthMeters } from '../core/passwordStrength.js';
 
 document.addEventListener('DOMContentLoaded', () => {
+    initInputFilters();
+    initPhoneInputs();
+    initStrengthMeters();
     document.getElementById('registerForm')?.addEventListener('submit', handleRegister);
 });
 
@@ -17,9 +23,12 @@ async function handleRegister(event) {
     const { name, email, phone, occupation, password, confirmPassword } = getRegisterFormData();
 
     // Validaciones en cliente (el servidor vuelve a validar todo)
-    if (!name || !email || !password) return showMessage('Completa los campos obligatorios (Nombre, Correo y Contraseña).');
+    if (!name || !email || !phone || !password) return showMessage('Completa los campos obligatorios (Nombre, Correo, Teléfono y Contraseña).');
+    if (!isValidName(name)) return showMessage('El nombre solo puede contener letras, espacios, guion o apóstrofo.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMessage('Ingresa un correo electrónico válido.');
-    if (password.length < 6) return showMessage('La contraseña debe tener mínimo 6 caracteres.');
+    const phoneInput = document.getElementById('userPhone');
+    if (!isPhoneComplete(phoneInput)) return showMessage(phoneHint(phoneInput));
+    if (password.length < 8 || !/\p{L}/u.test(password) || !/\d/.test(password)) return showMessage('La contraseña debe tener mínimo 8 caracteres, con letras y números.');
     if (password !== confirmPassword) return showMessage('Las contraseñas no coinciden.');
 
     setLoading(true);

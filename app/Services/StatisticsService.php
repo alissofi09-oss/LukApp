@@ -42,7 +42,7 @@ class StatisticsService
         $monthly = [];
         for ($i = 0; $i < $monthsToAnalyze; $i++) {
             $d = $startDate->copy()->addMonths($i);
-            $label = ucfirst(rtrim($d->locale('es')->translatedFormat('M'), '.'));
+            $label = ucfirst(rtrim($d->locale(app()->getLocale())->translatedFormat('M'), '.'));
             if ($showYear) {
                 $label .= ' '.$d->format('y');
             }
@@ -87,7 +87,7 @@ class StatisticsService
             $d = $today->copy()->subDays($i);
             $daily[$d->toDateString()] = [
                 'dateStr' => $d->toDateString(),
-                'label' => ucfirst(str_replace('.', '', $d->locale('es')->translatedFormat('D'))),
+                'label' => ucfirst(str_replace('.', '', $d->locale(app()->getLocale())->translatedFormat('D'))),
                 'expense' => 0.0,
             ];
         }

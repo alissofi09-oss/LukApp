@@ -5,6 +5,9 @@
    lo hace Laravel con middleware en el servidor.
    ========================================================= */
 import { getCurrentUser, route, isCurrentPage } from './session.js';
+import './i18n.js';
+import { initials } from './initials.js';
+import { formatDateTime as fmtDateTime } from './prefs.js';
 import { api, errorMessage } from '../services/apiClient.js';
 import { showToast } from '../components/toast.js';
 import {
@@ -116,7 +119,7 @@ export function refreshUserUI() {
     const planElements = document.querySelectorAll('.user-plan, #userPlan, #userPlanTopbar');
 
     nameElements.forEach(el => el.textContent = user.name || 'Usuario');
-    planElements.forEach(el => el.textContent = user.role === 'admin' ? 'Root Access' : (user.plan || 'Premium'));
+    planElements.forEach(el => el.textContent = user.admin_role_label || 'Usuario');
 
     avatarElements.forEach(avatar => {
         if (user.avatar) {
@@ -125,8 +128,8 @@ export function refreshUserUI() {
             avatar.style.backgroundPosition = 'center';
             avatar.textContent = '';
         } else {
-            avatar.style.backgroundImage = 'none';
-            avatar.textContent = (user.name || 'U').slice(0, 2).toUpperCase();
+            avatar.style.backgroundImage = ''; // sin foto: se usa el fondo del CSS (degradado de la marca)
+            avatar.textContent = initials(user.name);
         }
     });
 }
@@ -202,7 +205,7 @@ function renderNotificationBadge(button) {
             height: 16px;
             padding: 0 4px;
             border-radius: 999px;
-            background: #E04848;
+            background: #D2553F;
             color: #fff;
             font-size: 9px;
             font-weight: 800;
@@ -317,7 +320,7 @@ function createNotificationPanel() {
 
 function formatDateTime(value) {
     if (!value) return '';
-    return new Date(value).toLocaleString('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return fmtDateTime(value);
 }
 
 function escapeHTML(value) {

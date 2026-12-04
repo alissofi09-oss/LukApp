@@ -4,12 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Goal extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes; // SoftDeletes: al eliminar va a la papelera (30 días)
 
     protected $fillable = ['name', 'icon', 'target', 'saved', 'deadline'];
 

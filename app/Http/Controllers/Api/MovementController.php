@@ -76,7 +76,7 @@ class MovementController extends Controller
         Gate::authorize('delete', $movement);
         $movement->delete();
 
-        return response()->json(['message' => 'Movimiento eliminado.']);
+        return response()->json(['message' => 'Movimiento enviado a la papelera. Puedes restaurarlo durante 30 días.']);
     }
 
     /** DELETE /api/movements  { "ids": [1,2,3] } — solo borra los que pertenecen al usuario. */
@@ -89,7 +89,7 @@ class MovementController extends Controller
         }
 
         return response()->json([
-            'message' => $deleted === 1 ? '1 movimiento eliminado.' : "{$deleted} movimientos eliminados.",
+            'message' => $deleted === 1 ? '1 movimiento enviado a la papelera.' : "{$deleted} movimientos enviados a la papelera.",
             'deleted' => $deleted,
         ]);
     }

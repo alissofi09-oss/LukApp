@@ -30,7 +30,7 @@ class UserFactory extends Factory
 
     public function admin(): static
     {
-        return $this->state(fn () => ['role' => User::ROLE_ADMIN, 'plan' => 'Admin']);
+        return $this->state(fn () => ['role' => User::ROLE_ADMIN, 'admin_role' => \App\Support\AdminRoles::SUPER, 'plan' => 'Admin']);
     }
 
     public function blocked(): static

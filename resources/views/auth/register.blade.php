@@ -3,7 +3,7 @@
 @section('title', 'LukApp - Registro')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/registro.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/registro.css') }}">
 @endpush
 
 @section('body')
@@ -38,7 +38,7 @@
                     <!-- Campo Nombre -->
                     <div class="input-group">
                         <label for="userName">Nombre completo</label>
-                        <input type="text" id="userName" name="name" required maxlength="100" autocomplete="name" placeholder="Tu nombre completo">
+                        <input type="text" id="userName" name="name" required maxlength="100" autocomplete="name" placeholder="Tu nombre completo" data-only-letters>
                     </div>
                     
                     <!-- Campo Correo -->
@@ -47,10 +47,10 @@
                         <input type="email" id="userEmail" name="email" required autocomplete="email" placeholder="correo@ejemplo.com">
                     </div>
 
-                    <!-- NUEVO: Campo Teléfono -->
+                    <!-- Campo Teléfono (obligatorio) -->
                     <div class="input-group">
-                        <label for="userPhone">Teléfono <span class="text-muted" style="font-weight: normal;">(Opcional)</span></label>
-                        <input type="tel" id="userPhone" name="phone" maxlength="30" autocomplete="tel" placeholder="+57 300 000 0000">
+                        <label for="userPhone">Teléfono</label>
+                        <input type="tel" id="userPhone" name="phone" required autocomplete="tel-national" placeholder="300 000 0000" data-only-phone>
                     </div>
 
                     <!-- NUEVO: Campo Ocupación -->
@@ -62,7 +62,7 @@
                     <!-- Campos de Contraseña -->
                     <div class="input-group">
                         <label for="userPassword">Contraseña</label>
-                        <input type="password" id="userPassword" name="password" required autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+                        <input type="password" id="userPassword" name="password" required autocomplete="new-password" placeholder="Mínimo 8, con letras y números" data-strength-meter>
                     </div>
                     <div class="input-group">
                         <label for="userConfirmPassword">Confirmar contraseña</label>
@@ -81,5 +81,5 @@
 @endsection
 
 @push('scripts')
-    <script type="module" src="{{ asset('js/auth/authRegisterController.js') }}"></script>
+    <script type="module" src="{{ \App\Support\Asset::url('js/auth/authRegisterController.js') }}"></script>
 @endpush

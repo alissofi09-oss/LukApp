@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
         $admin = User::firstOrNew(['email' => 'administrador@lukapp.com']);
         $admin->fill(['name' => 'Administrador del Sistema', 'password' => '123456']);
         $admin->role = User::ROLE_ADMIN;
+        $admin->admin_role = \App\Support\AdminRoles::SUPER;
         $admin->plan = 'Admin';
         $admin->save();
         $admin->settingsOrDefault();

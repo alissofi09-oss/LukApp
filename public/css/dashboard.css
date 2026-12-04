@@ -30,7 +30,7 @@
 
     color: var(--text-muted);
 
-    font-size: 13px;
+    font-size: 15px;
 }
 
 /* .header-titles h1 (global) tiene mayor especificidad que .greeting */
@@ -103,7 +103,7 @@
 
     color: var(--text-muted);
 
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.06em;
 }
@@ -128,7 +128,7 @@
     border-radius: var(--radius-pill);
 
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     line-height: 1.3;
 }
@@ -193,7 +193,7 @@
 }
 
 .widget-header h3 {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 700;
     letter-spacing: -0.01em;
 }
@@ -210,7 +210,7 @@
 
     color: var(--text-muted);
 
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
 
@@ -298,7 +298,7 @@
 .tx-title {
     overflow: hidden;
 
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -307,7 +307,7 @@
 .tx-category {
     color: var(--text-muted);
 
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .tx-amount {
@@ -315,7 +315,7 @@
 
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -341,7 +341,7 @@
 .trend-subtitle {
     color: var(--success-color);
 
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 500;
 }
 
@@ -375,7 +375,7 @@
     border-bottom: 2px solid var(--primary-color);
     border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 
-    font-size: 12px;
+    font-size: 14px;
 
     pointer-events: none;
 }
@@ -412,7 +412,7 @@
 .goal-title {
     overflow: hidden;
 
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -424,7 +424,7 @@
     color: var(--text-muted);
 
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
 }
 
@@ -435,7 +435,7 @@
     color: var(--text-muted);
 
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .progress-track {
@@ -608,7 +608,7 @@ body.has-modal {
 
     border-bottom: 2px solid transparent;
 
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
 
     transition: color var(--transition-fast), border-color var(--transition-fast);

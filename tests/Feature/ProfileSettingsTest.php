@@ -47,12 +47,12 @@ class ProfileSettingsTest extends TestCase
     {
         $user = $this->apiUser(['password' => 'actual1']);
 
-        $this->putJson('/api/profile/password', ['current_password' => 'mala', 'password' => 'nueva12', 'password_confirmation' => 'nueva12'])
+        $this->putJson('/api/profile/password', ['current_password' => 'mala', 'password' => 'nueva123', 'password_confirmation' => 'nueva123'])
             ->assertStatus(422)->assertJsonValidationErrors(['current_password']);
 
-        $this->putJson('/api/profile/password', ['current_password' => 'actual1', 'password' => 'nueva12', 'password_confirmation' => 'nueva12'])
+        $this->putJson('/api/profile/password', ['current_password' => 'actual1', 'password' => 'nueva123', 'password_confirmation' => 'nueva123'])
             ->assertOk();
-        $this->assertTrue(password_verify('nueva12', $user->fresh()->password));
+        $this->assertTrue(password_verify('nueva123', $user->fresh()->password));
     }
 
     public function test_settings_partial_update(): void
@@ -68,14 +68,26 @@ class ProfileSettingsTest extends TestCase
         $this->putJson('/api/settings', [])->assertStatus(422);
     }
 
-    public function test_delete_account_cascades(): void
+    public function test_delete_account_moves_it_to_trash(): void
+    {
+        $this->seedCategories();
+        $user = $this->apiUser();
+        Movement::factory()->count(2)->for($user)->create();
+
+        $this->deleteJson('/api/profile')->assertOk();
+
+        $this->assertSoftDeleted('users', ['id' => $user->id]);
+        $this->assertDatabaseCount('movements', 2); // recuperable durante el periodo de gracia
+    }
+
+    public function test_force_delete_cascades(): void
     {
         $this->seedCategories();
         $user = $this->apiUser();
         Movement::factory()->count(2)->for($user)->create();
         Goal::factory()->for($user)->create()->contributions()->create(['type' => 'abonar', 'amount' => 5]);
 
-        $this->deleteJson('/api/profile')->assertOk();
+        $user->forceDelete();
 
         $this->assertDatabaseMissing('users', ['id' => $user->id]);
         $this->assertDatabaseCount('movements', 0);

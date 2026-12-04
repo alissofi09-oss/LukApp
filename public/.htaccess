@@ -23,3 +23,11 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# JS y CSS: el navegador siempre pregunta si hay una versión nueva (responde 304 si no cambió),
+# así los cambios publicados se ven sin tener que presionar Ctrl + F5.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(js|css)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

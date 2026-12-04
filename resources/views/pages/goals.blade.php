@@ -7,8 +7,8 @@
 @section('title', 'LukApp - Metas')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/metas.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/metas.css') }}">
 @endpush
 
 @section('content')
@@ -30,6 +30,15 @@
             </div>
 
             <div class="header-actions">
+
+                <button
+                    type="button"
+                    class="btn-secondary btn-trash"
+                    id="btnTrashGoals"
+                    title="Ver lo eliminado en los últimos 30 días">
+                    <span aria-hidden="true">🗑</span>
+                    Papelera
+                </button>
 
                 <button
                     type="button"
@@ -131,6 +140,6 @@
 @endsection
 
 @push('scripts')
-    <script type="module" src="{{ asset('js/core/theme.js') }}"></script>
-    <script type="module" src="{{ asset('js/metas/metaController.js') }}"></script>
+    <script type="module" src="{{ \App\Support\Asset::url('js/core/theme.js') }}"></script>
+    <script type="module" src="{{ \App\Support\Asset::url('js/metas/metaController.js') }}"></script>
 @endpush

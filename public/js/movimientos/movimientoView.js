@@ -1,6 +1,8 @@
 /* =========================================================
     LukApp · movimientoView.js
     ========================================================= */
+import { initMoneyInputs, normalizeMoneyFields } from '../core/moneyInput.js';
+import { formatNumber, formatMoney, currencyConfig, formatDate as fmtDate } from '../core/prefs.js';
 
 // Categorías cargadas desde la API (tabla categories)
 let categoryList = [];
@@ -10,9 +12,10 @@ export function setCategories(list) {
 }
 
 export function renderSummary(totals, count) {
-    setText('kpiIngresos', `+${currency(totals.income)}`);
-    setText('kpiGastos', `-${currency(totals.expense)}`);
-    setText('kpiBalance', currency(totals.income - totals.expense));
+    // El signo solo se muestra si hay valor (evita "+0" y "-0")
+    setText('kpiIngresos', `${Number(totals.income) ? '+' : ''}${currency(totals.income)}`);
+    setText('kpiGastos', `${Number(totals.expense) ? '-' : ''}${currency(totals.expense)}`);
+    setText('kpiBalance', formatMoney(totals.income - totals.expense));
     setText('recordsCount', `${count} ${count === 1 ? 'registro encontrado' : 'registros encontrados'}`);
 }
 
@@ -106,7 +109,7 @@ export function openMovementModal(movement = null) {
               <label>MONTO</label>
               <div class="modal__amount">
                 <span>$</span>
-                <input type="number" name="amount" required min="0.01" step="0.01" placeholder="0.00" value="${escapeAttr(movement?.amount || '')}">
+                <input type="text" name="amount" required data-money placeholder="0" value="${escapeAttr(movement?.amount || '')}">
               </div>
             </div>
 
@@ -172,6 +175,7 @@ export function openMovementModal(movement = null) {
     modal.querySelector('#cancelModalBtn').addEventListener('click', closeMovementModal);
     modal.addEventListener('click', e => { if (e.target === modal) closeMovementModal(); });
 
+    initMoneyInputs(modal);
     return modal.querySelector('#movementForm');
 }
 
@@ -193,7 +197,7 @@ export function setModalSaving(isSaving) {
 }
 
 export function getMovementFormData(form) {
-    return Object.fromEntries(new FormData(form).entries());
+    return normalizeMoneyFields(form, Object.fromEntries(new FormData(form).entries()));
 }
 
 function categoryOptions(selected = '', type = 'gasto') {
@@ -211,12 +215,13 @@ function statusClass(status) {
     return 'status-cancelled';
 }
 
+/** Monto con el símbolo de la moneda elegida: "$ 1.500.000", "US$ 1,500". */
 function currency(value) {
-    return Number(value || 0).toLocaleString('es-CO', { maximumFractionDigits: 0 });
+    return `${currencyConfig().symbol} ${formatNumber(value)}`;
 }
 
 function formatDate(value) {
-    return new Date(value + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+    return fmtDate(value);
 }
 
 function today() {

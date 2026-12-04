@@ -45,7 +45,7 @@
     border: none;
     border-radius: var(--radius-md);
     color: var(--text-muted);
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     text-align: left;
     cursor: pointer;
@@ -99,7 +99,7 @@
 .btn-sm {
     min-height: 32px;
     padding: 0 16px;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 /* Listas de Ajustes (Switches) */
@@ -172,7 +172,7 @@
     display: block;
     text-align: center;
     padding: 10px;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
     color: var(--text-muted);
     border-radius: var(--radius-sm);
@@ -194,12 +194,14 @@
 
 /* Responsive */
 @media (max-width: 900px) {
-    .settings-layout { grid-template-columns: 1fr; gap: 20px; }
-    .settings-inner-nav { flex-direction: row; overflow-x: auto; padding-bottom: 8px; }
+    .settings-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .settings-layout > * { min-width: 0; }
+    .settings-inner-nav { flex-direction: row; overflow-x: auto; padding-bottom: 8px; max-width: 100%; -webkit-overflow-scrolling: touch; }
     .settings-tab { white-space: nowrap; }
 }
 @media (max-width: 600px) {
-    .form-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: minmax(0, 1fr); }
+    .settings-card { padding: 20px; }
     .danger-zone { flex-direction: column; align-items: flex-start; gap: 16px; }
 }
 
@@ -230,7 +232,7 @@
     border-radius: var(--radius-sm);
     
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     

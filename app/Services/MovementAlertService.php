@@ -24,7 +24,7 @@ class MovementAlertService
             $isIncome = $movement->type === Movement::TYPE_INCOME;
             $user->notify(new AppNotification(
                 $isIncome ? 'Nuevo ingreso' : 'Nuevo gasto',
-                $movement->description.': '.($isIncome ? '+' : '-').AppNotification::money($movement->amount).'.',
+                $movement->description.': '.($isIncome ? '+' : '-').AppNotification::money($movement->amount, $settings->currency).'.',
                 $isIncome ? 'success' : 'info',
             ));
         }
@@ -62,7 +62,7 @@ class MovementAlertService
             $category = $movement->category->name;
             $user->notify(new AppNotification(
                 'Alerta de gasto',
-                "Tus gastos en {$category} este mes (".AppNotification::money($currentTotal).') superan tu promedio habitual.',
+                "Tus gastos en {$category} este mes (".AppNotification::money($currentTotal, $user->settingsOrDefault()->currency).') superan tu promedio habitual.',
                 'warning',
                 null,
                 ['alert_key' => $alertKey],

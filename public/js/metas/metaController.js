@@ -7,6 +7,7 @@ import { getGoals, createGoal, editGoal, contributeToGoal, removeGoal } from './
 import { renderSummary, renderGoals, openGoalModal, openContributeModal, closeModals, getFormData } from './metaView.js';
 import { errorMessage } from '../services/apiClient.js';
 import { toastSuccess, toastError } from '../components/toast.js';
+import { openTrash } from '../components/trashModal.js';
 
 let goals = [];
 
@@ -14,6 +15,9 @@ document.addEventListener('DOMContentLoaded', initializeGoals);
 
 // Sincronización global (evento viejo + evento nuevo)
 document.addEventListener('lukapp:data-changed', render);
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('btnTrashGoals')?.addEventListener('click', () => openTrash('goals', () => render()));
+});
 
 function initializeGoals() {
     document.getElementById('btnNuevaMeta')?.addEventListener('click', () => showForm());
@@ -61,13 +65,17 @@ function showForm(goal = null) {
             toastError('Completa el nombre y un objetivo válido.');
             return;
         }
+        if (!goal && Number(data.saved || 0) > Number(data.target)) {
+            toastError('El ahorro actual no puede ser mayor que el monto objetivo.');
+            return;
+        }
 
         submitWith(form, () => goal ? editGoal(goal.id, data) : createGoal(data));
     });
 
     if (deleteBtn && goal) {
         deleteBtn.addEventListener('click', () => {
-            if (confirm('¿Eliminar esta meta? Se perderá el registro de ahorro.')) {
+            if (confirm('¿Enviar esta meta a la papelera? Podrás restaurarla durante 30 días.')) {
                 submitWith(form, () => removeGoal(goal.id));
             }
         });

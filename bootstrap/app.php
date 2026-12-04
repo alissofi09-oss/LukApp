@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Middleware\EnsureAdminPermission;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\PreventBackHistory;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetUserLocale;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -31,15 +35,21 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
         $middleware->throttleApi();
 
+        // Las páginas web no se guardan en caché: tras cerrar sesión, "Atrás" no reabre el panel
+        $middleware->web(append: [PreventBackHistory::class, SetUserLocale::class]);
+        // Cabeceras de seguridad (nosniff, anti-iframe, HSTS...) en la web y en la API
+        $middleware->append(SecurityHeaders::class);
+        // Idioma del usuario también en la API (mensajes de validación, meses y días)
+        $middleware->api(append: [SetUserLocale::class]);
+
         $middleware->alias([
             'role' => EnsureRole::class,
+            'admin.can' => EnsureAdminPermission::class,
             'active' => EnsureUserIsActive::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
-        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->isAdmin()
-            ? route('admin')
-            : route('dashboard'));
+        $middleware->redirectUsersTo(fn (Request $request) => route($request->user()?->homeRoute() ?? 'dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Toda la API responde SIEMPRE en JSON con un formato homogéneo: { message, errors? }

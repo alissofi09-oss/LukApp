@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Goal;
 use App\Models\Movement;
-use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +16,7 @@ class AdminService
     public function kpis(): array
     {
         return [
-            'totalUsers' => User::where('role', User::ROLE_USER)->count(),
+            'totalUsers' => User::count(),
             'totalMovements' => Movement::count(),
             'totalGoals' => Goal::count(),
             'totalNotifs' => DB::table('notifications')->count(),
@@ -54,7 +53,7 @@ class AdminService
             $counts[$i] = 0;
         }
 
-        User::where('role', User::ROLE_USER)
+        User::query()
             ->where('created_at', '>=', $start)
             ->pluck('created_at')
             ->each(function ($createdAt) use (&$counts, $buckets) {
@@ -109,7 +108,6 @@ class AdminService
                 'laravel' => app()->version(),
                 'php' => PHP_VERSION,
             ],
-            'demoStatus' => SystemSetting::demoModeEnabled(),
         ];
     }
 }

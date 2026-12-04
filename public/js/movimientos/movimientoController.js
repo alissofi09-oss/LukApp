@@ -5,9 +5,11 @@ import '../core/app.js';
     resueltos en el servidor (GET /api/movements).
     ========================================================= */
 
-import { getMovements, getCategories, createMovement, editMovement, removeMovement, removeMovements, getExportUrl } from './movimientoModel.js';
+import { getMovements, getAllMovements, getCategories, createMovement, editMovement, removeMovement, removeMovements, getExportUrl } from './movimientoModel.js';
 import { renderSummary, renderTable, renderPagination, openMovementModal, closeMovementModal, getMovementFormData, setCategories, setModalSaving } from './movimientoView.js';
-import { printTableAsPDF } from '../services/exportService.js';
+import { exportMovementsToPDF } from '../services/exportService.js';
+import { openTrash } from '../components/trashModal.js';
+import { t } from '../core/i18n.js';
 import { errorMessage } from '../services/apiClient.js';
 import { route } from '../core/session.js';
 import { toastSuccess, toastError } from '../components/toast.js';
@@ -27,6 +29,7 @@ async function initializeMovements() {
     document.getElementById('btnNuevoMovimiento')?.addEventListener('click', () => showForm());
     document.getElementById('btnExportCSV')?.addEventListener('click', exportCSV);
     document.getElementById('btnExportPDF')?.addEventListener('click', exportPDF);
+    document.getElementById('btnTrashMovements')?.addEventListener('click', () => openTrash('movements', () => load()));
     document.getElementById('tableSearchInput')?.addEventListener('input', event => {
         // Búsqueda en servidor con "debounce" para no saturar la API
         clearTimeout(searchTimer);
@@ -64,7 +67,7 @@ async function initializeMovements() {
             const movement = state.items.find(item => String(item.id) === btnEdit.dataset.id);
             if (movement) showForm(movement);
         }
-        if (btnDel && confirm('¿Eliminar este movimiento?')) {
+        if (btnDel && confirm('¿Enviar este movimiento a la papelera? Podrás restaurarlo durante 30 días.')) {
             try {
                 const res = await removeMovement(btnDel.dataset.id);
                 toastSuccess(res.message || 'Movimiento eliminado.');
@@ -192,7 +195,7 @@ function updateSelection() {
 async function deleteSelected() {
     const ids = [...document.querySelectorAll('.row-checkbox:checked')].map(box => box.dataset.id);
     if (!ids.length) return;
-    if (!confirm(`¿Eliminar ${ids.length} movimiento${ids.length === 1 ? '' : 's'}?`)) return;
+    if (!confirm(`¿Enviar ${ids.length} movimiento${ids.length === 1 ? '' : 's'} a la papelera? Podrás restaurarlos durante 30 días.`)) return;
 
     try {
         const res = await removeMovements(ids);
@@ -217,14 +220,19 @@ function exportCSV() {
     link.remove();
 }
 
-function exportPDF() {
+async function exportPDF() {
+    if (!state.meta?.total) {
+        toastError('No hay datos para exportar.');
+        return;
+    }
     try {
-        printTableAsPDF({
-            title: 'Movimientos financieros · LukApp',
-            subtitle: `${state.meta?.total ?? 0} registros encontrados · página ${state.page} de ${state.meta?.last_page ?? 1}`,
-            filename: 'lukapp-movimientos'
+        const movements = await getAllMovements({ type: state.filter, query: state.query });
+        const filtro = state.filter === 'ingreso' ? 'Solo ingresos' : state.filter === 'gasto' ? 'Solo gastos' : 'Todos los movimientos';
+        await exportMovementsToPDF(movements, {
+            subtitle: `${t(filtro)}${state.query ? ` · ${t('búsqueda')} «${state.query}»` : ''} · ${movements.length} ${t('registros')}`,
         });
+        toastSuccess('PDF descargado.');
     } catch (error) {
-        toastError(error.message);
+        toastError(error.message || errorMessage(error));
     }
 }

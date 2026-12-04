@@ -21,8 +21,4 @@ class SystemSetting extends Model
         static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
     }
 
-    public static function demoModeEnabled(): bool
-    {
-        return static::getValue('demo_mode', '0') === '1';
-    }
 }

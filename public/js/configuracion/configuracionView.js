@@ -1,3 +1,5 @@
+import { initials } from '../core/initials.js';
+import { setPhoneValue } from '../core/phoneInput.js';
 /* =========================================================
    LukApp · configuracionView.js
    ========================================================= */
@@ -19,7 +21,7 @@ export function initTabs() {
 export function populateProfileData(user) {
     document.getElementById('inputName').value = user.name || '';
     document.getElementById('inputEmail').value = user.email || '';
-    document.getElementById('inputPhone').value = user.phone || '';
+    setPhoneValue(document.getElementById('inputPhone'), user.phone || '');
     document.getElementById('inputOccupation').value = user.occupation || '';
     renderAvatar(user);
 }
@@ -34,9 +36,8 @@ export function renderAvatar(user) {
         avatarEl.style.backgroundPosition = 'center';
         avatarEl.textContent = '';
     } else {
-        const initials = user.name ? user.name.slice(0, 2).toUpperCase() : 'U';
-        avatarEl.style.backgroundImage = 'none';
-        avatarEl.textContent = initials;
+        avatarEl.style.backgroundImage = ''; // sin foto: fondo de la marca
+        avatarEl.textContent = initials(user.name);
     }
 }
 
@@ -88,12 +89,17 @@ export function openDeleteModal(onConfirm) {
             <div class="modal__body">
                 <div style="font-size: 48px; margin-bottom: 16px;">⚠️</div>
                 <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">¿Eliminar cuenta?</h2>
-                <p class="text-muted" style="font-size: 14px; margin-bottom: 24px;">
-                    Esta acción borrará permanentemente tu cuenta, movimientos, metas y configuraciones. 
-                    <strong>No se puede deshacer.</strong>
+                <p class="text-muted" style="font-size: 14px; margin-bottom: 16px;">
+                    Tu cuenta, movimientos, metas y configuraciones dejarán de estar disponibles.
+                    Si fue un error, podrás <strong>recuperarla iniciando sesión durante los próximos 30 días</strong>;
+                    después se borrará definitivamente.
                 </p>
+                <label for="confirmDeleteInput" style="display:block; font-size: 13px; font-weight: 600; margin-bottom: 8px; text-align: left;">
+                    Para confirmar escribe <strong>ELIMINAR</strong>
+                </label>
+                <input type="text" id="confirmDeleteInput" autocomplete="off" inputmode="text" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*" maxlength="8" spellcheck="false" placeholder="ELIMINAR" title="Solo letras" style="width: 100%; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 0.08em;">
                 <div style="display: grid; gap: 12px;">
-                    <button type="button" class="btn-primary" style="background: var(--danger-color); color: #fff; border: none;" id="confirmDeleteBtn">Sí, eliminar todo</button>
+                    <button type="button" class="btn-primary" style="background: var(--danger-color); color: #fff; border: none;" id="confirmDeleteBtn" disabled>Sí, eliminar mi cuenta</button>
                     <button type="button" class="btn-secondary" id="cancelDeleteBtn">Cancelar</button>
                 </div>
             </div>
@@ -110,7 +116,26 @@ export function openDeleteModal(onConfirm) {
         if (e.target === modal) modal.remove();
     });
 
-    modal.querySelector('#confirmDeleteBtn').addEventListener('click', () => {
+    // Doble confirmación: el botón solo se activa al escribir ELIMINAR (evita borrados por error)
+    const confirmInput = modal.querySelector('#confirmDeleteInput');
+    const confirmBtn = modal.querySelector('#confirmDeleteBtn');
+    // Solo letras: se bloquean números, espacios y símbolos (al teclear y al pegar)
+    const ONLY_LETTERS = /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g;
+    confirmInput.addEventListener('keydown', (e) => {
+        // Una tecla de un solo carácter que no es letra (número, espacio, símbolo) no se escribe
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(e.key)) {
+            e.preventDefault();
+        }
+    });
+    confirmInput.addEventListener('input', () => {
+        const clean = confirmInput.value.replace(ONLY_LETTERS, '').toUpperCase();
+        if (clean !== confirmInput.value) confirmInput.value = clean;
+        confirmBtn.disabled = clean !== 'ELIMINAR';
+    });
+    confirmInput.focus();
+
+    confirmBtn.addEventListener('click', () => {
+        if (confirmBtn.disabled) return;
         modal.remove();
         onConfirm();
     });

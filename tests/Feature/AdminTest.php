@@ -25,10 +25,12 @@ class AdminTest extends TestCase
         $this->getJson('/api/admin/users')->assertForbidden();
     }
 
-    public function test_admins_cannot_use_user_finance_api(): void
+    public function test_an_admin_also_has_their_own_finances(): void
     {
+        // Una misma cuenta puede ser usuario y administrador: no hace falta crear otra
         $this->apiAdmin();
-        $this->getJson('/api/movements')->assertForbidden();
+        $this->getJson('/api/movements')->assertOk();
+        $this->getJson('/api/dashboard')->assertOk();
     }
 
     public function test_kpis_users_search_and_details(): void
@@ -39,7 +41,7 @@ class AdminTest extends TestCase
         $this->apiAdmin();
 
         $this->getJson('/api/admin/kpis')->assertOk()
-            ->assertJsonPath('data.totalUsers', 2)
+            ->assertJsonPath('data.totalUsers', 3) // incluye la cuenta del admin
             ->assertJsonPath('data.totalMovements', 2);
 
         $this->getJson('/api/admin/users?q=maria')->assertOk()->assertJsonCount(1, 'data')
@@ -94,22 +96,22 @@ class AdminTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $target->id]);
 
         $this->deleteJson("/api/admin/users/{$target->id}")->assertOk();
-        $this->assertDatabaseMissing('users', ['id' => $target->id]);
+        $this->assertSoftDeleted('users', ['id' => $target->id]);
         $this->deleteJson("/api/admin/users/{$target->id}")->assertNotFound();
     }
 
-    public function test_demo_mode_seeds_new_registrations(): void
+    public function test_new_registrations_always_start_empty(): void
     {
-        $this->apiAdmin();
-        $this->putJson('/api/admin/system/demo-mode', ['enabled' => true])->assertOk();
-        $this->app['auth']->forgetGuards();
+        // Aunque quede activado el antiguo modo demo en la BD, la cuenta nueva no recibe datos
+        \App\Models\SystemSetting::setValue('demo_mode', '1');
 
         $this->postJson('/api/auth/register', [
-            'name' => 'Demo', 'email' => 'demo@example.com', 'password' => 'secreto1', 'password_confirmation' => 'secreto1',
+            'name' => 'Nueva', 'email' => 'nueva@example.com', 'phone' => '3001234567', 'password' => 'secreto1', 'password_confirmation' => 'secreto1',
         ])->assertCreated();
 
-        $user = User::where('email', 'demo@example.com')->first();
-        $this->assertGreaterThan(0, $user->movements()->count());
-        $this->assertSame(3, $user->goals()->count());
+        $user = User::where('email', 'nueva@example.com')->first();
+        $this->assertSame(0, $user->movements()->count());
+        $this->assertSame(0, $user->goals()->count());
+        $this->assertSame(1, $user->notifications()->count()); // solo la bienvenida
     }
 }

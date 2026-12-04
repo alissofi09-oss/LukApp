@@ -15,7 +15,7 @@ class GoalTest extends TestCase
         $user = $this->apiUser();
 
         $id = $this->postJson('/api/goals', [
-            'name' => 'Moto', 'icon' => '🚗', 'target' => 1000, 'saved' => 200, 'deadline' => '2027-05-01',
+            'name' => 'Moto', 'icon' => '🚗', 'target' => 1000, 'saved' => 200, 'deadline' => now()->addYear()->format('Y-m-d'),
         ])->assertCreated()->assertJsonPath('data.saved', 200)->json('data.id');
 
         $this->assertDatabaseHas('goal_contributions', ['goal_id' => $id, 'comment' => 'Ahorro inicial']);
@@ -33,6 +33,8 @@ class GoalTest extends TestCase
             ->assertStatus(422)->assertJsonValidationErrors(['saved']);
 
         $this->deleteJson("/api/goals/{$id}")->assertOk();
+        $this->assertSoftDeleted('goals', ['id' => $id]); // va a la papelera
+        $this->deleteJson("/api/trash/goals/{$id}")->assertOk(); // borrado definitivo
         $this->assertDatabaseMissing('goal_contributions', ['goal_id' => $id]); // cascada
         $this->assertSame(0, $user->goals()->count());
     }

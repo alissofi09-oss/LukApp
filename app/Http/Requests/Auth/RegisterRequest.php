@@ -17,7 +17,7 @@ class RegisterRequest extends FormRequest
         $this->merge([
             'name' => trim(strip_tags((string) $this->input('name'))),
             'email' => mb_strtolower(trim((string) $this->input('email'))),
-            'phone' => $this->filled('phone') ? trim(strip_tags((string) $this->input('phone'))) : null,
+            'phone' => trim(strip_tags((string) $this->input('phone'))),
             'occupation' => $this->filled('occupation') ? trim(strip_tags((string) $this->input('occupation'))) : null,
         ]);
     }
@@ -25,17 +25,22 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'min:2', 'max:100'],
+            'name' => ['required', 'string', 'min:2', 'max:100', 'regex:/^[\pL\s\'\-]+$/u', 'regex:/\pL/u'],
             'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:users,email'],
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]+$/'],
+            'phone' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9\s()\-]{7,20}$/'],
             'occupation' => ['nullable', 'string', 'max:100'],
-            'password' => ['required', 'string', 'confirmed', Password::min(6)],
+            'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
             'device_name' => ['nullable', 'string', 'max:100'],
         ];
     }
 
     public function messages(): array
     {
-        return ['email.unique' => 'El correo ya está registrado.'];
+        return [
+            'email.unique' => 'El correo ya está registrado.',
+            'name.regex' => 'El nombre solo puede contener letras, espacios, guion o apóstrofo.',
+            'phone.required' => 'El teléfono es obligatorio.',
+            'phone.regex' => 'Ingresa un teléfono válido (solo números, mínimo 7 dígitos).',
+        ];
     }
 }

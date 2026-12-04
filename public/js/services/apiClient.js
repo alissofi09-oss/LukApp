@@ -10,11 +10,12 @@ const BOOT = window.LUKAPP || {};
 const API_BASE = String(BOOT.apiBase || '/api').replace(/\/$/, '');
 
 export class ApiError extends Error {
-    constructor(message, status = 0, errors = {}) {
+    constructor(message, status = 0, errors = {}, data = {}) {
         super(message);
         this.name = 'ApiError';
         this.status = status;
         this.errors = errors || {};
+        this.data = data || {}; // cuerpo completo de la respuesta (campos extra)
     }
 
     /** Primer mensaje de validación (o el mensaje general). */
@@ -100,7 +101,7 @@ export async function request(method, path, { body, query } = {}) {
         500: 'Error interno del servidor.'
     };
 
-    throw new ApiError(data.message || fallback[response.status] || 'Ocurrió un error inesperado.', response.status, data.errors);
+    throw new ApiError(data.message || fallback[response.status] || 'Ocurrió un error inesperado.', response.status, data.errors, data);
 }
 
 export const api = {

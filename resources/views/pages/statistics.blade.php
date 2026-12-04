@@ -7,8 +7,8 @@
 @section('title', 'LukApp - Estadísticas')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/estadisticas.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/estadisticas.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 @endpush
 
@@ -138,7 +138,7 @@
 @endsection
 
 @push('scripts')
-    <script type="module" src="{{ asset('js/core/app.js') }}"></script>
-    <script type="module" src="{{ asset('js/core/theme.js') }}"></script>
-    <script type="module" src="{{ asset('js/estadisticas/estadisticaController.js') }}"></script>
+    <script type="module" src="{{ \App\Support\Asset::url('js/core/app.js') }}"></script>
+    <script type="module" src="{{ \App\Support\Asset::url('js/core/theme.js') }}"></script>
+    <script type="module" src="{{ \App\Support\Asset::url('js/estadisticas/estadisticaController.js') }}"></script>
 @endpush

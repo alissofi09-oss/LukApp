@@ -19,7 +19,7 @@ class GoalService
             $saved = (float) $goal->saved;
 
             if ($type === GoalContribution::TYPE_WITHDRAW && $amount > $saved) {
-                throw new BadRequestHttpException('No puedes retirar más de lo ahorrado ('.AppNotification::money($saved).').');
+                throw new BadRequestHttpException('No puedes retirar más de lo ahorrado ('.AppNotification::money($saved, $goal->user->settingsOrDefault()->currency).').');
             }
 
             $goal->saved = $type === GoalContribution::TYPE_DEPOSIT ? $saved + $amount : $saved - $amount;

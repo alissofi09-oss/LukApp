@@ -21,6 +21,24 @@ class MovementRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        // PATCH = cambio parcial: los campos que no se envían conservan su valor actual
+        $current = $this->route('movement');
+        if ($this->isMethod('PATCH') && $current instanceof Movement) {
+            $defaults = [
+                'type' => $current->type,
+                'description' => $current->description,
+                'amount' => $current->amount,
+                'date' => $current->date?->format('Y-m-d'),
+            ];
+            if (! $this->has('category') && ! $this->has('category_id')) {
+                $defaults['category_id'] = $current->category_id;
+            }
+            if ($current->status === 'cancelado' && ! $this->has('status')) {
+                $defaults['status'] = 'cancelado';
+            }
+            $this->merge(array_merge($defaults, array_filter($this->all(), fn ($v) => $v !== null)));
+        }
+
         $this->merge([
             'description' => trim(strip_tags((string) $this->input('description'))),
         ]);

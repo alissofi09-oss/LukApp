@@ -33,13 +33,12 @@ No se instaló ningún paquete adicional: solo `laravel/sanctum`, que viene con 
 | `index.html` | `/` | — (redirección) | Redirige según la sesión y el rol |
 | `login.html` | `/login` | `auth/login` | Inicio de sesión, "recordar sesión", bloqueo de cuentas |
 | `registro.html` | `/registro` | `auth/register` | Registro con validación en servidor |
-| *(no existía)* | `/olvide-contrasena`, `/restablecer-contrasena/{token}` | `auth/forgot-password`, `auth/reset-password` | Recuperación de contraseña por correo (antes solo mostraba un aviso) |
 | `dashboard.html` | `/dashboard` | `pages/dashboard` | KPIs, últimos movimientos, metas activas, tendencia de gastos |
 | `movimientos.html` | `/movimientos` | `pages/movements` | CRUD, filtros, búsqueda, paginación, borrado múltiple, exportar CSV/PDF |
 | `estadisticas.html` | `/estadisticas` | `pages/statistics` | Promedios, tasa de ahorro, mejor mes, gráficos por mes/categoría/día |
 | `metas.html` | `/metas` | `pages/goals` | CRUD de metas, abonos y retiros con historial |
 | `configuracion.html` | `/configuracion` | `pages/settings` | Perfil, foto, contraseña, notificaciones, tema, moneda, idioma, eliminar cuenta |
-| `admin.html` | `/admin` | `pages/admin` | KPIs globales, usuarios (buscar, ver, bloquear, resetear, eliminar), estadísticas, estado del sistema, modo demo |
+| `admin.html` | `/admin` | `pages/admin` | KPIs globales, usuarios (resumen, filtros, ver, bloquear, resetear, papelera, restaurar, borrar definitivo), estadísticas, estado del sistema |
 
 Los enlaces antiguos `*.html` redirigen (301) a las nuevas rutas.
 
@@ -47,7 +46,7 @@ Los enlaces antiguos `*.html` redirigen (301) a las nuevas rutas.
 - **Eliminados** (eran exclusivos de `localStorage`): `js/repositories/*`, `js/services/storageService.js`,
   `js/services/cryptoService.js` (hash SHA-256 en el navegador), `data/demoData.js`, `js/core/router.js` (no se usaba).
 - **Nuevos**: `js/services/apiClient.js` (cliente HTTP con CSRF y manejo de errores), `js/core/session.js`
-  (usuario inyectado por Laravel), `js/auth/passwordResetController.js`, `js/components/toast.js` (existía vacío).
+  (usuario inyectado por Laravel), `js/components/toast.js` (existía vacío).
 - **Adaptados**: los `*Model.js` ahora llaman a la API (`async`); los controladores esperan las respuestas y
   muestran mensajes de éxito/error. Las vistas (`*View.js`) se conservan casi intactas.
 - Las reglas de negocio que estaban en el navegador ahora se ejecutan en el servidor: estado del movimiento
@@ -64,7 +63,7 @@ lukapp-laravel/
 │   │   ├── Controllers/
 │   │   │   ├── Api/                 # Controladores de la API REST
 │   │   │   │   ├── Admin/           # UserController, SystemController (rol admin)
-│   │   │   │   ├── AuthController.php, PasswordResetController.php
+│   │   │   │   ├── AuthController.php
 │   │   │   │   ├── MovementController.php, GoalController.php, CategoryController.php
 │   │   │   │   ├── DashboardController.php, StatisticsController.php
 │   │   │   │   └── ProfileController.php, SettingsController.php, NotificationController.php
@@ -210,7 +209,9 @@ system_settings (clave/valor global)    password_reset_tokens
   - `notif_push`: aviso al registrar un ingreso o gasto.
   - `notif_goals`: aviso al alcanzar una meta.
   - `notif_alerts`: alerta cuando el gasto del mes en una categoría supera en 50 % su promedio de los 3 meses anteriores (máximo una por categoría y mes).
-- **Modo demo (admin)**: si está activo, las cuentas nuevas reciben datos de ejemplo (equivale al `DEMO_MODE` del frontend original).
+- **Cuentas nuevas vacías**: el registro nunca agrega datos de ejemplo (se retiró el antiguo modo demo).
+- **Papelera de cuentas**: eliminar una cuenta la deja recuperable 30 días (`POST /auth/restore-account` o el admin la restaura); `php artisan lukapp:purge-deleted-accounts` borra las vencidas (programado a diario).
+- **Cierre de sesión seguro**: las páginas web se envían con `Cache-Control: no-store`, así que "Atrás" no reabre el panel.
 
 ---
 
@@ -250,10 +251,8 @@ Formato de error homogéneo:
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| POST | `/auth/register` | Registro (`name`, `email`, `phone?`, `occupation?`, `password`, `password_confirmation`) |
+| POST | `/auth/register` | Registro (`name`, `email`, `phone`, `occupation?`, `password`, `password_confirmation`) |
 | POST | `/auth/login` | Inicio de sesión (`email`, `password`, `remember?`, `device_name?`) |
-| POST | `/auth/forgot-password` | Envía enlace de recuperación (`email`) |
-| POST | `/auth/reset-password` | Restablece (`token`, `email`, `password`, `password_confirmation`) |
 
 **Usuario autenticado** (`auth:sanctum`)
 
@@ -296,8 +295,11 @@ Formato de error homogéneo:
 | DELETE | `/admin/users/{id}/data` | Borra movimientos, metas y notificaciones (conserva la cuenta) |
 | DELETE | `/admin/users/{id}` | Elimina la cuenta en cascada |
 | GET | `/admin/stats` | Ingresos/gastos globales y nuevos usuarios por mes |
-| GET | `/admin/system` | Estado de la BD, versiones, tamaño, modo demo |
-| PUT | `/admin/system/demo-mode` | `{ "enabled": true\|false }` |
+| GET | `/admin/system` | Estado de la BD, versiones, tamaño |
+| GET | `/admin/users/summary` | Totales: registrados, activos, bloqueados, en papelera |
+| PUT | `/admin/users/{id}/restore` | Restaura una cuenta de la papelera |
+| PUT | `/admin/users/{id}/password` | Restablece la contraseña (devuelve `temporary_password` y cierra las sesiones del usuario) |
+| DELETE | `/admin/users/{id}/force` | Borrado definitivo (solo desde la papelera) |
 
 Las cuentas con rol `admin` están protegidas: no se pueden bloquear, resetear ni eliminar (403).
 
@@ -394,6 +396,12 @@ las demás peticiones. Las peticiones de creación guardan el `id` creado (`move
 | Archivos subidos | Validación de imagen real (`image`, `mimes`, tamaño ≤ 5 MB, dimensiones máx.), nombre aleatorio, disco `public` aislado; se elimina la foto anterior |
 | CSV | Protección contra inyección de fórmulas al exportar |
 | Configuración | Credenciales y claves en `.env` (no versionado); `APP_DEBUG=false` en producción oculta los detalles de los errores 500 |
+| Contraseñas nuevas | Mínimo 8 caracteres con letras y números (registro, cambio y restablecimiento) |
+| Olvidé mi contraseña | Código de 6 dígitos por correo (`/auth/forgot-password` → `/auth/reset-password`): se guarda cifrado, vence en 15 min, máximo 5 intentos, un solo uso, 1 envío por minuto; al cambiarla se cierran todas las sesiones y tokens y llega un aviso al correo |
+| Robo de cuenta eliminada | Recuperarla exige contraseña **y** el código que llega al correo (`/auth/restore-account` → `/auth/restore-account/confirm`); con Google, el código también se pide |
+| Continuar con Google | OAuth 2.0 / OpenID Connect con `state` aleatorio contra CSRF; solo correos verificados por Google; vincula `users.google_id` |
+| Cambio de contraseña | Cierra las demás sesiones (navegadores y tokens) y envía un aviso «si no fuiste tú…» |
+| Cabeceras HTTP | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` y HSTS con HTTPS (`SecurityHeaders`); en producción todas las URL se generan con `https` |
 
 ---
 
@@ -408,13 +416,12 @@ php artisan test
 | Archivo | Qué verifica |
 |---|---|
 | `AuthTest` | Registro, validaciones, escalada de rol, login correcto/incorrecto/bloqueado, 401, logout con token, rate limiting |
-| `PasswordResetTest` | Envío del enlace sin revelar cuentas, restablecimiento con token válido/inválido |
 | `MovementTest` | CRUD completo, estado por fecha, validaciones 422, aislamiento entre usuarios (403), filtros, búsqueda, paginación, totales, borrado múltiple, CSV, alerta de gasto inusual |
 | `GoalTest` | CRUD, historial de abonos, notificación única, retiro excesivo (400), preferencias, aislamiento |
 | `DashboardStatisticsTest` | Agregados del dashboard, periodos de estadísticas, validación del periodo |
 | `ProfileSettingsTest` | Perfil sanitizado, avatar (válido, no imagen, > 5 MB), contraseña, preferencias parciales, eliminación en cascada |
 | `NotificationTest` | Listado, leídas, aislamiento entre usuarios |
-| `AdminTest` | Permisos por rol, KPIs, búsqueda, bloqueo con revocación inmediata, cuentas protegidas, reset/eliminación, modo demo |
+| `AdminTest` | Permisos por rol, KPIs, búsqueda, bloqueo con revocación inmediata, cuentas protegidas, reset/eliminación, cuentas nuevas vacías |
 | `WebRoutesTest` | Redirecciones de invitados, guardas por rol, sesión de cuenta bloqueada, rutas `.html` antiguas |
 
 Además se verificó manualmente en el navegador (MySQL real): login, dashboard, CRUD de movimientos,
@@ -425,8 +432,10 @@ recuperación de contraseña de punta a punta.
 
 ## 9. Pendientes conocidos (no implementados)
 
-- **2FA**: el botón existe en el diseño, pero requiere un proveedor TOTP (p. ej. `laravel/fortify`); muestra un aviso.
-- **Inicio de sesión con Google**: requiere Laravel Socialite y credenciales OAuth; muestra un aviso.
-- **Resúmenes por correo** (`notif_weekly`, `notif_monthly`, `notif_email`): las preferencias se guardan, pero no hay
-  tareas programadas que envíen esos correos.
-- **Moneda e idioma**: se guardan como preferencia; la interfaz sigue mostrando COP y español, igual que el original.
+- **2FA y correos**: se quitaron de la interfaz porque no estaban implementados (no hay proveedor TOTP ni servidor de
+  correo). Las columnas siguen en `user_settings` por si se implementan.
+- **Moneda e idioma** (Configuración › Apariencia): la moneda cambia el símbolo y el formato de todos los valores
+  (COP, USD, EUR; no convierte montos) y el idioma traduce el panel del usuario al inglés (`public/js/core/i18n.js`)
+  y los mensajes de validación de Laravel (`SetUserLocale`). El panel de administración sigue en español.
+- **App móvil**: InfinityFree responde a los clientes que no son navegadores con una página antibots, así que Postman o
+  una app Android solo pueden usar la API en local o en un hosting sin ese bloqueo.

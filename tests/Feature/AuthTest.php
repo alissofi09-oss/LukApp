@@ -44,10 +44,29 @@ class AuthTest extends TestCase
         ])->assertStatus(422)->assertJsonValidationErrors(['name', 'email', 'password']);
     }
 
+    public function test_register_rejects_numbers_in_name_and_requires_phone(): void
+    {
+        $base = ['email' => 'n@example.com', 'password' => 'secreto1', 'password_confirmation' => 'secreto1'];
+
+        $this->postJson('/api/auth/register', $base + ['name' => 'Laura123', 'phone' => '3001234567'])
+            ->assertStatus(422)->assertJsonValidationErrors(['name'])
+            ->assertJsonPath('errors.name.0', 'El nombre solo puede contener letras, espacios, guion o apóstrofo.');
+
+        $this->postJson('/api/auth/register', $base + ['name' => 'Laura Pérez'])
+            ->assertStatus(422)->assertJsonValidationErrors(['phone'])
+            ->assertJsonPath('errors.phone.0', 'El teléfono es obligatorio.');
+
+        $this->postJson('/api/auth/register', $base + ['name' => 'Laura Pérez', 'phone' => 'abc'])
+            ->assertStatus(422)->assertJsonValidationErrors(['phone']);
+
+        $this->postJson('/api/auth/register', $base + ['name' => 'María José Ñúñez', 'phone' => '+57 300 123 4567'])
+            ->assertCreated();
+    }
+
     public function test_register_cannot_escalate_role(): void
     {
         $this->postJson('/api/auth/register', [
-            'name' => 'Intruso', 'email' => 'x@example.com', 'role' => 'admin',
+            'name' => 'Intruso', 'email' => 'x@example.com', 'phone' => '3001234567', 'role' => 'admin',
             'password' => 'secreto1', 'password_confirmation' => 'secreto1',
         ])->assertCreated()->assertJsonPath('data.role', 'user');
     }

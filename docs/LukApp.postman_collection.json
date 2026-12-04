@@ -141,6 +141,167 @@
                     ]
                 },
                 {
+                    "name": "Recuperar cuenta eliminada",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/restore-account",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "restore-account"
+                            ]
+                        },
+                        "description": "Paso 1: con correo y contraseña de una cuenta eliminada. Responde 202 y envía un código de 6 dígitos al correo.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"usuario@lukapp.com\",\n  \"password\": \"123456\",\n  \"device_name\": \"postman\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    }
+                },
+                {
+                    "name": "Recuperar cuenta · confirmar código",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/restore-account/confirm",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "restore-account",
+                                "confirm"
+                            ]
+                        },
+                        "description": "Paso 2: el código de 6 dígitos que llegó al correo. Restaura la cuenta y devuelve el token.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"usuario@lukapp.com\",\n    \"code\": \"123456\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    }
+                },
+                {
+                    "name": "Olvidé mi contraseña · enviar código",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/forgot-password",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "forgot-password"
+                            ]
+                        },
+                        "description": "Envía un código de 6 dígitos al correo (misma respuesta exista o no la cuenta).",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"usuario@lukapp.com\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    }
+                },
+                {
+                    "name": "Olvidé mi contraseña · nueva contraseña",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/reset-password",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "reset-password"
+                            ]
+                        },
+                        "description": "Cambia la contraseña con el código. Cierra todas las sesiones.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"usuario@lukapp.com\",\n    \"code\": \"123456\",\n    \"password\": \"nueva2026\",\n    \"password_confirmation\": \"nueva2026\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    }
+                },
+                {
                     "name": "Login (admin)",
                     "request": {
                         "method": "POST",
@@ -222,76 +383,6 @@
                             }
                         }
                     ]
-                },
-                {
-                    "name": "Olvidé mi contraseña",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Accept",
-                                "value": "application/json"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/api/auth/forgot-password",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "api",
-                                "auth",
-                                "forgot-password"
-                            ]
-                        },
-                        "description": "Envía el enlace por correo (en local se escribe en storage/logs/laravel.log).",
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"email\": \"usuario@lukapp.com\"\n}"
-                        },
-                        "auth": {
-                            "type": "noauth"
-                        }
-                    }
-                },
-                {
-                    "name": "Restablecer contraseña",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Accept",
-                                "value": "application/json"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{baseUrl}}/api/auth/reset-password",
-                            "host": [
-                                "{{baseUrl}}"
-                            ],
-                            "path": [
-                                "api",
-                                "auth",
-                                "reset-password"
-                            ]
-                        },
-                        "description": "",
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"token\": \"TOKEN_DEL_CORREO\",\n    \"email\": \"usuario@lukapp.com\",\n    \"password\": \"nueva123\",\n    \"password_confirmation\": \"nueva123\"\n}"
-                        },
-                        "auth": {
-                            "type": "noauth"
-                        }
-                    }
                 },
                 {
                     "name": "Cerrar sesión",
@@ -1606,7 +1697,7 @@
                                 "{{userId}}"
                             ]
                         },
-                        "description": ""
+                        "description": "Envía la cuenta a la papelera (recuperable durante 30 días)."
                     }
                 },
                 {
@@ -1680,36 +1771,250 @@
                     ]
                 },
                 {
-                    "name": "Modo demo",
+                    "name": "Resumen de usuarios",
                     "request": {
-                        "method": "PUT",
+                        "method": "GET",
                         "header": [
                             {
                                 "key": "Accept",
                                 "value": "application/json"
-                            },
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/admin/system/demo-mode",
+                            "raw": "{{baseUrl}}/api/admin/users/summary",
                             "host": [
                                 "{{baseUrl}}"
                             ],
                             "path": [
                                 "api",
                                 "admin",
-                                "system",
-                                "demo-mode"
+                                "users",
+                                "summary"
                             ]
                         },
-                        "description": "",
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"enabled\": true\n}"
-                        }
+                        "description": "Totales: registrados, activos, bloqueados y en papelera."
+                    }
+                },
+                {
+                    "name": "Papelera (usuarios eliminados)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/users?status=eliminado",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "users"
+                            ],
+                            "query": [
+                                {
+                                    "key": "status",
+                                    "value": "eliminado"
+                                }
+                            ]
+                        },
+                        "description": "Envía la cuenta a la papelera (recuperable durante 30 días)."
+                    }
+                },
+                {
+                    "name": "Restaurar usuario",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/users/{{userId}}/restore",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "users",
+                                "{{userId}}",
+                                "restore"
+                            ]
+                        },
+                        "description": "Recupera una cuenta de la papelera con todos sus datos."
+                    }
+                },
+                {
+                    "name": "Restablecer contraseña (usuario la olvidó)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/users/{{userId}}/password",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "users",
+                                "{{userId}}",
+                                "password"
+                            ]
+                        },
+                        "description": "Genera una contraseña temporal (temporary_password), cierra las sesiones del usuario y le envía un aviso. Solo administradores."
+                    }
+                },
+                {
+                    "name": "Borrar definitivamente",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/users/{{userId}}/force",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "users",
+                                "{{userId}}",
+                                "force"
+                            ]
+                        },
+                        "description": "Solo para cuentas que ya están en la papelera. No se puede deshacer."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Papelera (movimientos y metas)",
+            "item": [
+                {
+                    "name": "Ver papelera de movimientos",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/trash?type=movements",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "trash"
+                            ],
+                            "query": [
+                                {
+                                    "key": "type",
+                                    "value": "movements"
+                                }
+                            ]
+                        },
+                        "description": "Lo eliminado en los últimos 30 días (usa type=goals para las metas)."
+                    }
+                },
+                {
+                    "name": "Restaurar movimiento",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/trash/movements/{{movementId}}/restore",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "trash",
+                                "movements",
+                                "{{movementId}}",
+                                "restore"
+                            ]
+                        },
+                        "description": "Devuelve el movimiento a la lista."
+                    }
+                },
+                {
+                    "name": "Borrar definitivamente",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/trash/movements/{{movementId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "trash",
+                                "movements",
+                                "{{movementId}}"
+                            ]
+                        },
+                        "description": "Solo funciona con elementos que están en la papelera."
+                    }
+                },
+                {
+                    "name": "Vaciar papelera de metas",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/trash?type=goals",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "trash"
+                            ],
+                            "query": [
+                                {
+                                    "key": "type",
+                                    "value": "goals"
+                                }
+                            ]
+                        },
+                        "description": "Borra definitivamente todo lo que hay en la papelera de metas."
                     }
                 }
             ]

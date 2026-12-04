@@ -2,12 +2,13 @@
    LukApp · authRegisterView.js
    Extrae y manipula el DOM para la pantalla de Registro
    ========================================================= */
+import { getPhoneValue } from '../core/phoneInput.js';
 
 export function getRegisterFormData() {
     return {
         name: document.getElementById('userName')?.value.trim() || '',
         email: document.getElementById('userEmail')?.value.trim() || '',
-        phone: document.getElementById('userPhone')?.value.trim() || '',
+        phone: getPhoneValue(document.getElementById('userPhone')),
         occupation: document.getElementById('userOccupation')?.value.trim() || '',
         password: document.getElementById('userPassword')?.value || '',
         confirmPassword: document.getElementById('userConfirmPassword')?.value || ''

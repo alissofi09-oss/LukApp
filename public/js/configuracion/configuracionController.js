@@ -8,10 +8,16 @@ import { getCurrentUser, route } from '../core/session.js';
 import { applyTheme } from '../core/theme.js';
 import { errorMessage } from '../services/apiClient.js';
 import { toastSuccess, toastError, toastInfo } from '../components/toast.js';
+import { initInputFilters, isValidName } from '../core/inputFilters.js';
+import { initPhoneInputs, getPhoneValue, isPhoneComplete, phoneHint } from '../core/phoneInput.js';
+import { initStrengthMeters } from '../core/passwordStrength.js';
 
 document.addEventListener('DOMContentLoaded', initializeSettings);
 
 async function initializeSettings() {
+    initInputFilters();
+    initPhoneInputs();
+    initStrengthMeters();
     initTabs();
 
     // 1. Datos del usuario autenticado (inyectados por Laravel)
@@ -42,11 +48,20 @@ function setupProfileEvents() {
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = document.getElementById('inputName').value.trim();
-        const phone = document.getElementById('inputPhone').value.trim();
+        const phoneInput = document.getElementById('inputPhone');
+        const phone = getPhoneValue(phoneInput);
         const occupation = document.getElementById('inputOccupation').value.trim();
 
         if (!name) {
             toastError('El nombre completo es obligatorio.');
+            return;
+        }
+        if (!isValidName(name)) {
+            toastError('El nombre solo puede contener letras, espacios, guion o apóstrofo.');
+            return;
+        }
+        if (phone && !isPhoneComplete(phoneInput)) {
+            toastError(phoneHint(phoneInput));
             return;
         }
 
@@ -138,8 +153,8 @@ function setupSecurityEvents() {
         if (!current || !newPass || !confirm) {
             return showInlineMessage('securityMessage', 'Completa todos los campos de contraseña.', 'error');
         }
-        if (newPass.length < 6) {
-            return showInlineMessage('securityMessage', 'La nueva contraseña debe tener mínimo 6 caracteres.', 'error');
+        if (newPass.length < 8 || !/\p{L}/u.test(newPass) || !/\d/.test(newPass)) {
+            return showInlineMessage('securityMessage', 'La contraseña debe tener mínimo 8 caracteres, con letras y números.', 'error');
         }
         if (newPass !== confirm) {
             return showInlineMessage('securityMessage', 'Las nuevas contraseñas no coinciden.', 'error');
@@ -169,12 +184,8 @@ function setupSecurityEvents() {
         }
     });
 
-    // 2FA: requiere un proveedor TOTP que aún no está instalado en el servidor
-    document.getElementById('btnToggle2FA')?.addEventListener('click', () => {
-        toastInfo('La autenticación de dos factores todavía no está disponible.');
-    });
 
-    // Eliminar cuenta (borrado en cascada en la BD)
+    // Eliminar cuenta (queda en la papelera y se puede recuperar durante el periodo de gracia)
     document.getElementById('btnDeleteAccount')?.addEventListener('click', () => {
         openDeleteModal(async () => {
             try {
@@ -224,6 +235,8 @@ function setupSettingsEvents() {
         select.addEventListener('change', async (e) => {
             if (await saveSetting('appearance', e.target.name, e.target.value)) {
                 document.dispatchEvent(new CustomEvent('lukapp:appearance-updated'));
+                // Moneda e idioma afectan a todo el panel: se recarga para aplicarlos
+                setTimeout(() => window.location.reload(), 600);
             }
         });
     });

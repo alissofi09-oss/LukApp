@@ -1,6 +1,8 @@
 /* =========================================================
     LukApp · metaView.js
     ========================================================= */
+import { initMoneyInputs, normalizeMoneyFields } from '../core/moneyInput.js';
+import { formatMoney, formatDate as fmtDate } from '../core/prefs.js';
 
 export function renderSummary(summary, count) {
     setText('kpiAhorradoTotal', currency(summary.saved));
@@ -69,9 +71,10 @@ export function openGoalModal(goal = null) {
     modal.className = 'modal-overlay';
     modal.id = 'goalModal';
 
-    const icons = ['🏖️', '🚗', '🏠', '📱', '✈️', '🎓', '💻', '💍', '🏋️', '💰'];
+    const icons = ['🎯', '🏖️', '🚗', '🏠', '📱', '✈️', '🎓', '💻', '💍', '💰'];
     const currentIcon = goal?.icon || icons[0];
-    // Si la meta tiene un icono antiguo que no está en la lista, se conserva
+    const allMore = Object.values(EMOJI_GROUPS).flat();
+    // Si la meta tiene un ícono que no está en la fila rápida, se muestra al inicio
     if (!icons.includes(currentIcon)) icons.unshift(currentIcon);
 
     modal.innerHTML = `
@@ -84,9 +87,20 @@ export function openGoalModal(goal = null) {
           <form id="goalForm">
             <div class="input-group">
               <label>ÍCONO</label>
-              <div class="icon-picker">
-                ${icons.map(i => `<button type="button" class="icon-option ${i === currentIcon ? 'is-selected' : ''}" data-icon="${escapeAttr(i)}">${escapeHTML(i)}</button>`).join('')}
+              <div class="icon-picker" id="iconQuickRow">
+                ${icons.map(i => iconButton(i, currentIcon)).join('')}
               </div>
+              <details class="emoji-more">
+                <summary>Ver más emojis (${allMore.length})</summary>
+                ${Object.entries(EMOJI_GROUPS).map(([group, list]) => `
+                  <p class="emoji-group__title">${escapeHTML(group)}</p>
+                  <div class="icon-picker">${list.map(i => iconButton(i, currentIcon)).join('')}</div>`).join('')}
+                <label class="emoji-custom">
+                  <span>¿No está el que buscas? Escríbelo o pégalo (en Windows: tecla Windows + .)</span>
+                  <input type="text" id="customEmoji" maxlength="16" autocomplete="off" placeholder="😀">
+                </label>
+                <small class="emoji-custom__error" id="customEmojiError" hidden>Solo se permite un emoji.</small>
+              </details>
               <input type="hidden" name="icon" id="inputGoalIcon" value="${escapeAttr(currentIcon)}">
             </div>
 
@@ -98,17 +112,17 @@ export function openGoalModal(goal = null) {
             <div class="modal__row">
               <div class="input-group">
                 <label>MONTO OBJETIVO</label>
-                <input type="number" name="target" required min="1" step="0.01" value="${escapeAttr(goal?.target || '')}">
+                <input type="text" name="target" required data-money placeholder="0" value="${escapeAttr(goal?.target || '')}">
               </div>
               <div class="input-group">
                 <label>AHORRO ACTUAL</label>
-                <input type="number" name="saved" min="0" step="0.01" value="${escapeAttr(goal?.saved || 0)}" ${goal ? 'readonly style="background:var(--bg-muted)"' : ''}>
+                <input type="text" name="saved" data-money placeholder="0" value="${escapeAttr(goal?.saved || '')}" ${goal ? 'readonly style="background:var(--bg-muted)"' : ''}>
               </div>
             </div>
 
             <div class="input-group">
               <label>FECHA LÍMITE</label>
-              <input type="date" name="deadline" value="${escapeAttr(goal?.deadline || '')}">
+              <input type="date" name="deadline" value="${escapeAttr(goal?.deadline || '')}" ${goal ? '' : `min="${new Date().toLocaleDateString('en-CA')}"`}>
             </div>
 
             <div class="modal__actions">
@@ -124,19 +138,44 @@ export function openGoalModal(goal = null) {
 
     document.body.appendChild(modal);
 
-    // Lógica del selector de iconos
-    modal.querySelectorAll('.icon-option').forEach(btn => {
-        btn.addEventListener('click', () => {
-            modal.querySelectorAll('.icon-option').forEach(b => b.classList.remove('is-selected'));
-            btn.classList.add('is-selected');
-            modal.querySelector('#inputGoalIcon').value = btn.dataset.icon;
-        });
+    // Lógica del selector de iconos (fila rápida, lista ampliada y emoji personalizado)
+    const iconInput = modal.querySelector('#inputGoalIcon');
+    const quickRow = modal.querySelector('#iconQuickRow');
+    const QUICK_MAX = 10;
+    const selectIcon = (icon, fromMore = false) => {
+        iconInput.value = icon;
+        // El emoji elegido pasa al inicio de la fila de arriba (se ve primero y marcado)
+        const existing = quickRow.querySelector(`[data-icon="${CSS.escape(icon)}"]`);
+        if (existing) quickRow.prepend(existing);
+        else quickRow.insertAdjacentHTML('afterbegin', iconButton(icon, icon));
+        while (quickRow.children.length > QUICK_MAX) quickRow.lastElementChild.remove();
+        modal.querySelectorAll('.icon-option').forEach(b => b.classList.toggle('is-selected', b.dataset.icon === icon));
+        if (fromMore) {
+            const more = modal.querySelector('.emoji-more');
+            if (more) more.open = false;
+            quickRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+    };
+    modal.addEventListener('click', e => {
+        const btn = e.target.closest('.icon-option');
+        if (btn) selectIcon(btn.dataset.icon, !quickRow.contains(btn));
+    });
+    const custom = modal.querySelector('#customEmoji');
+    const customError = modal.querySelector('#customEmojiError');
+    custom?.addEventListener('input', () => {
+        const emoji = firstEmoji(custom.value);
+        customError.hidden = !custom.value || Boolean(emoji);
+        if (emoji) {
+            custom.value = '';
+            selectIcon(emoji, true);
+        }
     });
 
     modal.querySelector('#closeGoalBtn').addEventListener('click', closeModals);
     modal.querySelector('#cancelGoalBtn').addEventListener('click', closeModals);
     modal.addEventListener('click', e => { if (e.target === modal) closeModals(); });
 
+    initMoneyInputs(modal);
     return {
         form: modal.querySelector('#goalForm'),
         deleteBtn: modal.querySelector('#deleteGoalBtn')
@@ -169,7 +208,7 @@ export function openContributeModal(goal) {
               <label>MONTO</label>
               <div class="modal__amount">
                 <span>$</span>
-                <input type="number" name="amount" required min="0.01" step="0.01" placeholder="0.00">
+                <input type="text" name="amount" required data-money placeholder="0">
               </div>
             </div>
 
@@ -215,6 +254,7 @@ export function openContributeModal(goal) {
     modal.querySelector('#cancelContributeBtn').addEventListener('click', closeModals);
     modal.addEventListener('click', e => { if (e.target === modal) closeModals(); });
 
+    initMoneyInputs(modal);
     return modal.querySelector('#contributeForm');
 }
 
@@ -224,15 +264,15 @@ export function closeModals() {
 }
 
 export function getFormData(form) {
-    return Object.fromEntries(new FormData(form).entries());
+    return normalizeMoneyFields(form, Object.fromEntries(new FormData(form).entries()));
 }
 
 function currency(value) {
-    return Number(value || 0).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+    return formatMoney(value);
 }
 
 function formatDate(value) {
-    return new Date(value + 'T00:00:00').toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+    return fmtDate(value);
 }
 
 function setText(id, value) {
@@ -245,3 +285,31 @@ function escapeHTML(value) {
 }
 
 function escapeAttr(value) { return escapeHTML(value); }
+
+/* ---------- Emojis para las metas ---------- */
+const EMOJI_GROUPS = {
+    'Viajes': ['✈️', '🏖️', '🏝️', '🗺️', '🧳', '🏔️', '🚢', '🎢', '🗽', '🏕️'],
+    'Hogar': ['🏠', '🏡', '🛋️', '🛏️', '🔑', '🧺', '🪴', '🏗️'],
+    'Vehículos': ['🚗', '🏍️', '🚲', '🛵', '🚙', '⛽'],
+    'Tecnología': ['📱', '💻', '🎧', '📷', '🎮', '⌚', '🖥️', '📺'],
+    'Estudio y trabajo': ['🎓', '📚', '✏️', '💼', '🧑‍💻', '🔬'],
+    'Salud y deporte': ['🏋️', '⚽', '🚴', '🧘', '🩺', '🦷', '💊'],
+    'Familia y fiestas': ['💍', '👶', '🎂', '🎁', '🎄', '💐', '🐶', '🐱'],
+    'Dinero': ['💰', '💵', '🏦', '📈', '🪙', '💳', '🐷', '🛡️'],
+    'Otros': ['🎯', '⭐', '❤️', '🎸', '🎨', '🍽️', '👗', '👟'],
+};
+
+function iconButton(icon, selected) {
+    return `<button type="button" class="icon-option ${icon === selected ? 'is-selected' : ''}" data-icon="${escapeAttr(icon)}" aria-label="Ícono ${escapeAttr(icon)}">${escapeHTML(icon)}</button>`;
+}
+
+/** Devuelve el primer emoji del texto (o '' si lo escrito no es un emoji). */
+function firstEmoji(text) {
+    const value = String(text || '').trim();
+    if (!value) return '';
+    const segment = typeof Intl.Segmenter === 'function'
+        ? new Intl.Segmenter('es', { granularity: 'grapheme' }).segment(value)[Symbol.iterator]().next().value?.segment
+        : [...value][0];
+    return segment && /\p{Extended_Pictographic}/u.test(segment) && !/[\p{L}\p{N}]/u.test(segment) ? segment : '';
+}
+

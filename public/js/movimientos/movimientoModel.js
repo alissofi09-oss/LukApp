@@ -22,6 +22,20 @@ export async function getMovements({ page = 1, perPage = 8, type = 'todos', quer
     return { items: res.data, meta: res.meta, totals: res.totals };
 }
 
+/** Todos los movimientos que cumplen el filtro (para el PDF). */
+export async function getAllMovements({ type = 'todos', query = '' } = {}) {
+    const all = [];
+    let page = 1;
+    let last = 1;
+    do {
+        const res = await api.get('/movements', { page, per_page: 100, type: type === 'todos' ? '' : type, q: query });
+        all.push(...res.data);
+        last = res.meta?.last_page ?? 1;
+        page++;
+    } while (page <= last);
+    return all;
+}
+
 export async function getMovementById(id) {
     const res = await api.get(`/movements/${encodeURIComponent(id)}`);
     return res.data;

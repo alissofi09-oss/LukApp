@@ -33,8 +33,13 @@ class AppNotification extends Notification
         ] + $this->meta;
     }
 
-    public static function money(float|string $amount): string
+    /** Dinero con la moneda preferida del usuario: "$ 1.500.000", "US$ 1,500.00", "€ 1.500,00". */
+    public static function money(float|string $amount, string $currency = 'COP'): string
     {
-        return '$'.number_format((float) $amount, 0, ',', '.');
+        return match ($currency) {
+            'USD' => 'US$ '.number_format((float) $amount, 2, '.', ','),
+            'EUR' => '€ '.number_format((float) $amount, 2, ',', '.'),
+            default => '$ '.number_format((float) $amount, 0, ',', '.'),
+        };
     }
 }

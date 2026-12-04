@@ -7,7 +7,7 @@
 @section('title', 'LukApp - Dashboard')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/dashboard.css') }}">
 @endpush
 
 @section('content')
@@ -115,7 +115,7 @@
             <article class="kpi-card">
 
                 <span class="kpi-label">
-                    AHORROS
+                    AHORRADO EN METAS
                 </span>
 
                 <h2
@@ -300,7 +300,7 @@
 @endsection
 
 @push('scripts')
-    <script type="module" src="{{ asset('js/core/app.js') }}"></script>
-    <script type="module" src="{{ asset('js/core/theme.js') }}"></script>
-    <script type="module" src="{{ asset('js/dashboard/dashboardController.js') }}"></script>
+    <script type="module" src="{{ \App\Support\Asset::url('js/core/app.js') }}"></script>
+    <script type="module" src="{{ \App\Support\Asset::url('js/core/theme.js') }}"></script>
+    <script type="module" src="{{ \App\Support\Asset::url('js/dashboard/dashboardController.js') }}"></script>
 @endpush

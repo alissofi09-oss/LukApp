@@ -63,7 +63,14 @@ class ProfileController extends Controller
         }
         $tokens->delete();
 
-        return response()->json(['message' => 'Contraseña actualizada correctamente.']);
+        // También se cierran las sesiones abiertas en otros navegadores
+        $currentSession = $request->hasSession() ? $request->session()->getId() : null;
+        \Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $user->id)
+            ->when($currentSession, fn ($q) => $q->where('id', '!=', $currentSession))->delete();
+
+        PasswordRecoveryController::alert($user, \App\Mail\SecurityAlertMail::PASSWORD_CHANGED);
+
+        return response()->json(['message' => 'Contraseña actualizada correctamente. Se cerraron tus otras sesiones.']);
     }
 
     public function destroy(Request $request): JsonResponse
@@ -74,22 +81,24 @@ class ProfileController extends Controller
             return response()->json(['message' => 'La cuenta de administrador está protegida y no puede eliminarse.'], 403);
         }
 
-        if ($user->avatar_path) {
-            Storage::disk('public')->delete($user->avatar_path);
-        }
+        // No se borra de inmediato: queda en la papelera y se puede recuperar iniciando sesión
+        // durante el periodo de gracia. Pasado ese plazo, lukapp:purge-deleted-accounts la borra.
+        $user->moveToTrash();
 
-        $user->tokens()->delete();
-        $user->notifications()->delete();
+        $message = 'Tu cuenta fue eliminada. Si fue un error, inicia sesión antes del '
+            .$user->restorableUntil()->translatedFormat('j \d\e F \d\e Y').' para recuperarla.';
 
         if ($request->hasSession()) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
+            $request->session()->flash('status_info', $message); // se muestra en el login
         }
 
-        // movements, goals, goal_contributions y user_settings se eliminan en cascada (FK)
-        $user->delete();
-
-        return response()->json(['message' => 'Tu cuenta fue eliminada.', 'redirect' => route('login')]);
+        return response()->json([
+            'message' => $message,
+            'restorable_until' => $user->restorableUntil()->toIso8601String(),
+            'redirect' => route('login'),
+        ]);
     }
 }
